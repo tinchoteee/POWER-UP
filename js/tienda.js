@@ -874,9 +874,31 @@ configPublica.then(c => {
   $$("[data-club-cta]").forEach(a => { a.hidden = leer(SUSC, false); });
   animarEntrada($("#club"));
   if (!$("#vista-checkout").hidden) pintarCheckout();
-  // Aparece a los pocos segundos de entrar (después de la intro), si no se suscribió ni lo cerró hace poco
+  // No aparece al entrar: espera a que el cliente ya haya visto el catálogo (pasó la grilla de productos o
+  // abrió un producto) y lleve al menos 25 s en la tienda. Si no se suscribió ni lo cerró hace poco.
   const cerrado = leer(CERRADO, 0);
-  if (!leer(SUSC, false) && Date.now() - cerrado > 3 * 864e5) setTimeout(abrirBienvenida, document.documentElement.classList.contains("sin-intro") ? 4000 : 6000);
+  if (leer(SUSC, false) || Date.now() - cerrado <= 3 * 864e5) return;
+  const t0 = Date.now(), MIN = 25000;
+  let armado = true;
+  const vio = () => {
+    if (!armado) return;
+    const t = $("#tienda"), enInicio = !$("#vista-inicio").hidden;
+    const pasoCatalogo = enInicio && t && t.getBoundingClientRect().bottom < innerHeight * 0.6;
+    const abrioProducto = !$("#vista-producto").hidden;
+    if (!pasoCatalogo && !abrioProducto) return;
+    armado = false;
+    window.removeEventListener("scroll", vio); window.removeEventListener("hashchange", vio);
+    const mostrar = (n = 0) => {
+      const falta = MIN - (Date.now() - t0);
+      if (falta > 0) return setTimeout(mostrar, falta, n);
+      const ocupado = !$("#vista-checkout").hidden || $("#cart").classList.contains("is-open") || !$("#resultado").hidden || $("#nav").classList.contains("is-open");
+      if (ocupado && n < 6) return setTimeout(mostrar, 8000, n + 1);   // el cliente está en otra cosa: reintenta más tarde
+      abrirBienvenida();
+    };
+    mostrar();
+  };
+  window.addEventListener("scroll", vio, { passive: true });
+  window.addEventListener("hashchange", () => setTimeout(vio, 50));
 });
 
 // ---------- Navegación entre vistas ----------
