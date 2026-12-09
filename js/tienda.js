@@ -333,7 +333,7 @@ function pintarSinStock(p, cols, colSel) {
   const otros = cols.filter(c => c.id !== sel.color && talleDisponible(p, c.id, st));
   const aviso = `¡Hola POWER UP! Avisame cuando vuelva ${p.nombre}${colSel && cols.length > 1 ? " color " + colSel.nombre : ""} en talle ${st}.`;
   box.innerHTML = `<b>Sin stock en ${esc(st)}${colSel && cols.length > 1 ? " en " + esc(colSel.nombre) : ""}.</b>`
-    + (otros.length ? ` En ${esc(st)} tenemos: ${otros.map(c => `<button type="button" class="otro-color" data-otro-color="${esc(c.id)}" data-t="${esc(st)}"><i style="--sw:${esc(c.hex)}"></i>${esc(c.nombre)}</button>`).join(" ")}` : "")
+    + (otros.length ? `<span>En ${esc(st)} tenemos: ${otros.map(c => `<button type="button" class="otro-color" data-otro-color="${esc(c.id)}" data-t="${esc(st)}"><i style="--sw:${esc(c.hex)}"></i>${esc(c.nombre)}</button>`).join(" ")}</span>` : "")
     + `<a class="avisame" href="${wa(aviso)}" target="_blank" rel="noopener">🔔 Avisame por WhatsApp cuando vuelva</a>`;
 }
 
@@ -341,7 +341,7 @@ function pintarSinStock(p, cols, colSel) {
 function fechaLlegada() {
   const d = (CATALOGO.envio || {}).diasEstimados; if (!d || !d.min) return "";
   const habiles = n => { const f = new Date(); let k = 0; while (k < n) { f.setDate(f.getDate() + 1); const w = f.getDay(); if (w && w < 6) k++; } return f; };
-  const txt = f => f.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "numeric" });
+  const txt = f => `${f.toLocaleDateString("es-AR", { weekday: "long" })} ${f.getDate()}/${f.getMonth() + 1}`;
   return d.max && d.max !== d.min ? `Si comprás hoy, te llega entre el <b>${txt(habiles(d.min))}</b> y el <b>${txt(habiles(d.max))}</b>` : `Si comprás hoy, te llega el <b>${txt(habiles(d.min))}</b>`;
 }
 
