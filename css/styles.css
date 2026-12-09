@@ -956,3 +956,20 @@ html:not(.sin-intro) .hero__title .line:nth-child(2) .word { animation-delay: 1.
   .hero--3d { --zona-marca: 170px; min-height: 570px; padding-bottom: 18px; }
   .hero--3d .hero__marca { width: min(320px, 80vw); }
 }
+
+/* Talle sin stock: se puede tocar y explica qué pasa (2026-12-09) */
+.size.sin { border-color: var(--line); color: var(--gray); text-decoration: line-through; cursor: pointer; }
+.size.sin:hover { background: none; color: var(--gray); border-color: var(--white); }
+.sin-stock-msg { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); font-size: 14px; line-height: 1.5; display: grid; gap: 8px; }
+.sin-stock-msg:empty { display: none; }
+.sin-stock-msg .otro-color { display: inline-flex; align-items: center; gap: 6px; margin: 2px 4px 0 0; padding: 4px 10px; border: 1.5px solid var(--white); background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.sin-stock-msg .otro-color i { width: 14px; height: 14px; border-radius: 50%; background: var(--sw); border: 1px solid var(--line); }
+.sin-stock-msg .avisame { justify-self: start; font-weight: 700; text-decoration: underline; }
+/* Fecha estimada de llegada abajo del precio */
+.llega { margin: 6px 0 0; font-size: 14px; }
+.llega span { color: var(--gray); font-size: 12px; }
+/* Encabezado que se esconde al bajar y vuelve al subir */
+.header { transition: transform .3s ease; }
+body.top-oculto .header { transform: translateY(calc(-100% - 24px)); }
+body.top-oculto .shop .filters { top: 0; }
+@media (prefers-reduced-motion: reduce) { .header { transition: none; } }

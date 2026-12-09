@@ -59,7 +59,10 @@
       "zapatillas": { peso: 1300, alto: 13, ancho: 22, largo: 33 }   // caja de zapatillas (a confirmar con el dueño)
     },
     // Solo se usa mientras Zipnova no esté configurado: costo fijo por zona.
-    zonasDeRespaldo: { "CABA": 5000, "Buenos Aires": 6500, "resto": 9500 }
+    zonasDeRespaldo: { "CABA": 5000, "Buenos Aires": 6500, "resto": 9500 },
+    // Días hábiles estimados hasta que llega (para "Si comprás hoy, te llega entre el … y el …" en la página
+    // de producto). Estimado de Claude (2026-12-09), despacho en sucursal + correo: ajustarlo si tarda otra cosa.
+    diasEstimados: { min: 3, max: 7 }
   },
 
   // Líneas / marcas: el orden de acá es el orden de los filtros y categorías.
