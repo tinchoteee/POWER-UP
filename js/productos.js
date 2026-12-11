@@ -99,7 +99,7 @@
   // detalle: texto chico debajo del nombre · drop: true = aparece en "El Drop" (los primeros 3) · etiqueta: cartelito sobre la foto
   // antes: precio anterior real que se muestra tachado (ver "ofertaHasta")
   productos: [
-    // DROP 01 de POWER UP (2026-11-19, pedido del dueño): diseños propios. Precios (2026-11-25): remera $21.000, short $23.000, conjunto $37.000
+    // DROP 01 de POWER UP (2026-11-19, pedido del dueño): diseños propios. Precios (2026-12-11): remera $20.000, short $23.000, conjunto $37.000
     { id: 41, cat: "powerup", caja: "conjunto", nombre: "Conjunto PU Rayos", detalle: "Remera + short", etiqueta: "DROP 01",
       desc: "Conjunto de remera y short, negro o blanco, del DROP 01 de POWER UP. Remera con la \"pu\" de rayos de POWER UP chica en el pecho y grande en toda la espalda; short con la \"pu\" de rayos grande en el costado. Estampa DTF.",
       precio: 37000, talles: ["S", "M", "L", "XL", "XXL"],
@@ -109,7 +109,7 @@
       ] },
     { id: 42, cat: "powerup", caja: "conjunto", nombre: "Remera PU Rayos", detalle: "Remera", etiqueta: "DROP 01",
       desc: "Remera negra o blanca del DROP 01 de POWER UP, con la \"pu\" de rayos de POWER UP chica en el pecho y grande en toda la espalda. Estampa DTF. También viene en conjunto con el short.",
-      precio: 21000, talles: ["S", "M", "L", "XL", "XXL"],
+      precio: 20000, talles: ["S", "M", "L", "XL", "XXL"],
       colores: [
         { id: "negro", nombre: "Negro", hex: "#111111", foto: "img/pu-remera-rayos-negro-espalda.jpg", fotos: ["img/pu-remera-rayos-negro-frente.jpg"] },
         { id: "blanco", nombre: "Blanco", hex: "#F4F4F4", foto: "img/pu-remera-rayos-blanco-espalda.jpg", fotos: ["img/pu-remera-rayos-blanco-frente.jpg"] }
@@ -130,7 +130,7 @@
       ] },
     { id: 45, cat: "powerup", caja: "conjunto", nombre: "Remera PU Monograma", detalle: "Remera", etiqueta: "DROP 01",
       desc: "Remera negra o blanca del DROP 01 de POWER UP, con la \"pu\" de rayos repetida por toda la prenda. Estampa DTF. También viene en conjunto con el short.",
-      precio: 21000, talles: ["S", "M", "L", "XL", "XXL"],
+      precio: 20000, talles: ["S", "M", "L", "XL", "XXL"],
       colores: [
         { id: "negro", nombre: "Negro", hex: "#111111", foto: "img/pu-remera-monograma-negro-frente.jpg" },
         { id: "blanco", nombre: "Blanco", hex: "#F4F4F4", foto: "img/pu-remera-monograma-blanco-frente.jpg" }
@@ -151,7 +151,7 @@
       ] },
     { id: 48, cat: "powerup", caja: "conjunto", nombre: "Remera Clothing Co.", detalle: "Remera", etiqueta: "DROP 01",
       desc: "Remera negra o blanca del DROP 01 de POWER UP, con el diseño POWER UP Clothing Co. EST. 2026 en la espalda y el \"PU. STORE\" chiquito en el pecho. Estampa DTF. También viene en conjunto con el short.",
-      precio: 21000, talles: ["S", "M", "L", "XL", "XXL"],
+      precio: 20000, talles: ["S", "M", "L", "XL", "XXL"],
       colores: [
         { id: "negro", nombre: "Negro", hex: "#111111", foto: "img/pu-remera-clothing-negro-espalda.jpg", fotos: ["img/pu-remera-clothing-negro-frente.jpg"] },
         { id: "blanco", nombre: "Blanco", hex: "#F4F4F4", foto: "img/pu-remera-clothing-blanco-espalda.jpg", fotos: ["img/pu-remera-clothing-blanco-frente.jpg"] }
