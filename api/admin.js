@@ -3,15 +3,31 @@
 //   GET                                               → { ajustes, pedidos, config }
 //   POST { accion: "guardar", ajustes, pares }       → guarda precios, agotados y las unidades por talle que cambiaron
 //   POST { accion: "estado", numero, estado }        → marca un pedido (ej: "entregado")
+//   POST { accion: "foto", imagen }                   → guarda una foto (JPG en base64) y devuelve { foto: "f/<código>.jpg" }
+//   POST { accion: "nuevo-producto", producto }       → agrega un producto nuevo (queda en la base de datos, clave "powerup:extra")
+//   POST { accion: "nuevo-color", id, color }        → agrega un color nuevo a un producto que ya está
 const CATALOGO = require("../js/productos.js");
+const aplicarAjustes = require("../js/ajustes.js");
 const db = require("./_db.js");
 const { login, permisoValido } = require("./_admin.js");
-const { leerAjustes, olvidarCache } = require("./_catalogo.js");
+const { leerAjustes, olvidarCache, cargarExtra, usarExtra } = require("./_catalogo.js");
 
 const { moverStock, crearEnvioZipnova } = require("./_procesar.js");
 const { liberarCupon, usarCupon, listarSuscriptores, mandarNovedad } = require("./_cupones.js");
 
 const ESTADOS = ["esperando-transferencia", "pagado", "envio-creado", "despachado", "listo-para-retirar", "entregado", "cancelado"];
+
+// Talle válido: letras o números cortos ("S", "XXL", "40", "U")
+const talleOk = t => /^[A-Z0-9]{1,5}$/.test(t);
+const ORDEN_TALLES = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL", "XXXXL"];
+const ordenarTalles = ts => [...ts].sort((x, y) => {
+  const a = ORDEN_TALLES.indexOf(x), b = ORDEN_TALLES.indexOf(y);
+  if (a >= 0 && b >= 0) return a - b;
+  if (a >= 0 || b >= 0) return a >= 0 ? -1 : 1;
+  return (parseFloat(x) || 0) - (parseFloat(y) || 0) || x.localeCompare(y);
+});
+const listaTalles = v => ordenarTalles([...new Set((Array.isArray(v) ? v : []).map(t => String(t).trim().toUpperCase()).filter(talleOk))]).slice(0, 15);
+const texto = (v, max) => typeof v === "string" ? v.replace(/[<>]/g, "").replace(/[ \t]+/g, " ").trim().slice(0, max) : "";
 
 // Deja solo datos válidos: productos, colores y talles que existen, precios razonables
 function limpiarAjustes(entrada) {
@@ -20,6 +36,15 @@ function limpiarAjustes(entrada) {
   for (const p of CATALOGO.productos) {
     const a = ent[p.id]; if (!a) continue;
     const r = {};
+    if (a.eliminado) r.eliminado = true;   // sacado de la tienda desde el editor
+    const nombre = texto(a.nombre, 120).replace(/\s+/g, " ");
+    if (nombre && nombre !== p.nombre) r.nombre = nombre;
+    const desc = texto(a.desc, 1000);
+    if (desc && desc !== p.desc) r.desc = desc;
+    if (typeof a.etiqueta === "string") { const et = texto(a.etiqueta, 24).replace(/\s+/g, " "); if (et !== (p.etiqueta || "")) r.etiqueta = et; }
+    const talles = listaTalles(a.talles);
+    if (talles.length && talles.join() !== p.talles.map(String).join()) r.talles = talles;
+    const tallesFinal = r.talles || p.talles.map(String);
     const precio = Math.round(Number(a.precio));
     if (precio > 0 && precio <= 10000000) r.precio = precio;
     const antes = Math.round(Number(a.antes));
@@ -32,9 +57,11 @@ function limpiarAjustes(entrada) {
       const precioColor = Math.round(Number(ac.precio));
       if (precioColor > 0 && precioColor <= 10000000) rc.precio = precioColor;
       if (ac.agotado) rc.agotado = true;
-      const talles = p.talles.map(String);
-      const sin = (Array.isArray(ac.sinTalle) ? ac.sinTalle : []).map(String).filter(t => talles.includes(t));
-      if (sin.length) rc.sinTalle = [...new Set(sin)].sort((x, y) => talles.indexOf(x) - talles.indexOf(y));
+      if (ac.eliminado) rc.eliminado = true;   // color sacado de la tienda desde el editor
+      if (aplicarAjustes.fotoOk(ac.foto)) rc.foto = ac.foto;   // foto cambiada desde el editor
+      if (Array.isArray(ac.fotos)) rc.fotos = ac.fotos.filter(aplicarAjustes.fotoOk).slice(0, 6);
+      const sin = (Array.isArray(ac.sinTalle) ? ac.sinTalle : []).map(String).filter(t => tallesFinal.includes(t));
+      if (sin.length) rc.sinTalle = [...new Set(sin)].sort((x, y) => tallesFinal.indexOf(x) - tallesFinal.indexOf(y));
       if (Object.keys(rc).length) colores[c.id] = rc;
     }
     if (Object.keys(colores).length) r.colores = colores;
@@ -42,19 +69,128 @@ function limpiarAjustes(entrada) {
   }
   return salida;
 }
+// Talles de un producto con los cambios del editor
+const tallesDe = (p, ajustes) => (((ajustes && ajustes.productos) || {})[p.id] || {}).talles || p.talles.map(String);
 
 // Unidades por talle: solo claves "id|color|talle" que existen; número de 0 a 9999, o null para dejar de contar
-function limpiarPares(entrada) {
+function limpiarPares(entrada, ajustes) {
   const salida = {};
   for (const [k, v] of Object.entries(entrada || {}).slice(0, 2000)) {
     const [id, cid, t] = String(k).split("|");
     const p = CATALOGO.productos.find(x => x.id === Number(id));
-    if (!p || !(p.colores || []).some(c => c.id === cid) || !p.talles.map(String).includes(String(t))) continue;
+    if (!p || !(p.colores || []).some(c => c.id === cid)) continue;
+    // Para dejar de contar alcanza con que el talle exista en productos.js o en el editor (puede que se haya sacado)
+    const existe = tallesDe(p, ajustes).includes(String(t)) || p.talles.map(String).includes(String(t));
+    if (!existe) continue;
     if (v == null || v === "") { salida[`${p.id}|${cid}|${t}`] = null; continue; }
+    if (!tallesDe(p, ajustes).includes(String(t))) continue;
     const n = parseInt(v, 10);
     if (n >= 0 && n <= 9999) salida[`${p.id}|${cid}|${t}`] = n;
   }
   return salida;
+}
+
+// ---------- Productos y colores nuevos (cargados desde el editor) ----------
+const slug = t => texto(t, 60).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "").slice(0, 30);
+const precioOk = v => { const n = Math.round(Number(v)); return n > 0 && n <= 10000000 ? n : 0; };
+const err = m => Object.assign(new Error(m), { status: 400 });
+// Tipo de prenda → texto chico de la tarjeta ("detalle", también arma las secciones de la tienda) y paquete para el correo
+const TIPOS = {
+  "conjunto": { detalle: "Remera + short", caja: "conjunto" },
+  "remera": { detalle: "Remera", caja: "conjunto" },
+  "short": { detalle: "Short", caja: "conjunto" },
+  "conjunto-buzo": { detalle: "Buzo + pantalón", caja: "buzo" },
+  "buzo": { detalle: "Buzo", caja: "conjunto" },
+  "pantalon": { detalle: "Pantalón", caja: "conjunto" },
+  "otro": { detalle: "", caja: "conjunto" }
+};
+
+function limpiarColor(c, usados) {
+  const nombre = texto(c && c.nombre, 60).replace(/\s+/g, " ");
+  if (!nombre) throw err("A cada color ponele un nombre (ej: Negro).");
+  if (!aplicarAjustes.fotoSubida(c.foto)) throw err(`Falta la foto del color ${nombre}.`);
+  let id = slug(nombre) || "color", n = 2;
+  while (usados.has(id)) id = slug(nombre) + n++;
+  usados.add(id);
+  const hex = /^#[0-9a-f]{6}$/i.test(c.hex || "") ? c.hex : "#111111";
+  const r = { id, nombre, hex, foto: c.foto };
+  const fotos = (Array.isArray(c.fotos) ? c.fotos : []).filter(aplicarAjustes.fotoSubida).slice(0, 5);
+  if (fotos.length) r.fotos = fotos;
+  const precio = precioOk(c.precio); if (precio) r.precio = precio;
+  return r;
+}
+// Unidades por talle del formulario: { talle: número } → claves "id|color|talle". Vacío = no se lleva la cuenta.
+function paresDe(id, cid, talles, entrada) {
+  const out = {};
+  for (const t of talles) {
+    const v = entrada && entrada[t];
+    if (v == null || v === "") continue;
+    const n = parseInt(v, 10);
+    if (n >= 0 && n <= 9999) out[`${id}|${cid}|${t}`] = n;
+  }
+  return out;
+}
+async function guardarExtra(extra) {
+  await db.guardar("powerup:extra", extra);
+  usarExtra(extra);
+  olvidarCache();
+}
+async function nuevoProducto(body) {
+  const e = body.producto || {};
+  const nombre = texto(e.nombre, 120).replace(/\s+/g, " ");
+  if (!nombre) throw err("Poné el nombre del producto.");
+  const cat = Object.keys(CATALOGO.lineas || {}).includes(e.cat) ? e.cat : null;
+  if (!cat) throw err("Elegí la marca o línea.");
+  const tipo = TIPOS[e.tipo] || TIPOS.otro;
+  const precio = precioOk(e.precio);
+  if (!precio) throw err("Poné el precio.");
+  const talles = listaTalles(e.talles);
+  if (!talles.length) throw err("Elegí al menos un talle.");
+  const cols = Array.isArray(e.colores) ? e.colores.slice(0, 12) : [];
+  if (!cols.length) throw err("Agregá al menos un color con su foto.");
+  const usados = new Set(), colores = cols.map(c => limpiarColor(c, usados));
+  const extra = await cargarExtra(true);
+  // Número nuevo: uno más que el más alto de todos (también los ocultos, los borrados y los cargados antes desde el editor)
+  const id = Math.max(49, ...CATALOGO.productos.map(p => p.id)) + 1;
+  const producto = { id, cat, nombre, desc: texto(e.desc, 1000), precio, talles, colores, nuevoEditor: new Date().toISOString().slice(0, 10) };
+  const detalle = texto(e.detalle, 40) || tipo.detalle;
+  if (detalle) producto.detalle = detalle;
+  if (tipo.caja !== "conjunto") producto.caja = tipo.caja;
+  const etiqueta = texto(e.etiqueta, 24);
+  if (etiqueta) producto.etiqueta = etiqueta;
+  const pares = {};
+  cols.forEach((c, i) => Object.assign(pares, paresDe(id, colores[i].id, talles, c.pares)));
+  await guardarExtra({ productos: [...(extra.productos || []), producto], colores: extra.colores || {} });
+  if (Object.keys(pares).length) await db.cambiarPares(pares);
+  return producto;
+}
+async function nuevoColor(body) {
+  const id = Number(body.id);
+  const extra = await cargarExtra(true);
+  const p = CATALOGO.productos.find(x => x.id === id);
+  if (!p) throw err("No encontré ese producto.");
+  const color = limpiarColor(body.color || {}, new Set((p.colores || []).map(c => c.id)));
+  const nuevos = extra.productos || [];
+  const propio = nuevos.find(x => x.id === id);   // si el producto se cargó desde el editor, el color va adentro
+  const sig = propio
+    ? { productos: nuevos.map(x => x.id === id ? { ...x, colores: [...(x.colores || []), color] } : x), colores: extra.colores || {} }
+    : { productos: nuevos, colores: { ...(extra.colores || {}), [id]: [...((extra.colores || {})[id] || []), color] } };
+  await guardarExtra(sig);
+  const aj = await db.leer("powerup:ajustes", {}) || {};
+  const pares = paresDe(id, color.id, tallesDe(p, aj), (body.color || {}).pares);
+  if (Object.keys(pares).length) await db.cambiarPares(pares);
+  return color;
+}
+// Foto: JPG en base64 (el editor ya la achica). Se guarda con su huella como nombre, una sola vez.
+async function guardarFoto(imagen) {
+  const b64 = String(imagen || "").replace(/^data:image\/jpeg;base64,/, "");
+  if (!/^[A-Za-z0-9+/]+=*$/.test(b64)) throw err("La foto no se pudo leer. Probá con otra.");
+  const buf = Buffer.from(b64, "base64");
+  if (buf.length < 2000 || buf[0] !== 0xFF || buf[1] !== 0xD8) throw err("La foto no se pudo leer. Probá con otra.");
+  if (buf.length > 2500000) throw err("La foto es muy pesada. Probá con otra.");
+  const codigo = require("crypto").createHash("sha256").update(buf).digest("hex").slice(0, 24);
+  await db.comando("SET", "fotos:" + codigo, buf.toString("base64"), "NX");
+  return `f/${codigo}.jpg`;
 }
 
 module.exports = async function handler(req, res) {
@@ -66,6 +202,7 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ permiso: await login(req, String(body.clave || "")) });
     }
     if (!permisoValido(req)) return res.status(401).json({ error: "Tu sesión venció. Volvé a entrar." });
+    await cargarExtra();   // así se conocen los productos nuevos cargados desde el editor
 
     if (req.method === "GET") {
       return res.status(200).json({
@@ -116,9 +253,18 @@ module.exports = async function handler(req, res) {
     if (body.accion === "guardar") {
       const ajustes = limpiarAjustes(body.ajustes);
       await db.guardar("powerup:ajustes", ajustes);
-      await db.cambiarPares(limpiarPares(body.pares));   // solo los talles que se tocaron: no pisa ventas recientes
+      await db.cambiarPares(limpiarPares(body.pares, ajustes));   // solo los talles que se tocaron: no pisa ventas recientes
       olvidarCache();
       return res.status(200).json({ ok: true, ajustes, pares: await db.leerPares() });
+    }
+    if (body.accion === "foto") return res.status(200).json({ foto: await guardarFoto(body.imagen) });
+    if (body.accion === "nuevo-producto") {
+      const producto = await nuevoProducto(body);
+      return res.status(200).json({ ok: true, producto, ajustes: await leerAjustes() });
+    }
+    if (body.accion === "nuevo-color") {
+      const color = await nuevoColor(body);
+      return res.status(200).json({ ok: true, color, ajustes: await leerAjustes() });
     }
     // Volver a intentar crear el envío en Zipnova de un pedido pagado que falló (muestra el motivo real si vuelve a fallar)
     if (body.accion === "reintentar-envio") {
