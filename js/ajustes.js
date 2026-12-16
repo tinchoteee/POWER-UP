@@ -59,11 +59,35 @@
   // el precio con descuento de cada línea (redondeado a centavos) y los totales. Página y servidor usan esta misma cuenta.
   // extra: porcentaje de descuento por pagar con transferencia (se aplica después del de monto, solo a los productos).
   // cupon: porcentaje del código de bienvenida (se aplica al final, también solo a los productos).
+  // Promos de "llevá N y pagás $X" (cfg.packs, ej. 2 mallas por $48.500): cada línea trae pack = nombre de la promo.
+  // Se arman grupos de N unidades con las más caras; lo que sobra va a su precio. Se aplica primero, antes que todo.
+  aplicarAjustes.conPacks = function (lineas, packs) {
+    const base = lineas.map(l => l.precio), usados = [];
+    let descuento = 0;
+    for (const [k, pk] of Object.entries(packs || {})) {
+      const n = Number(pk.cant) || 0, precioPack = Number(pk.precio) || 0;
+      const idx = lineas.map((l, i) => i).filter(i => lineas[i].pack === k && lineas[i].precio > 0);
+      const unidades = idx.flatMap(i => Array(Math.max(0, lineas[i].cant | 0)).fill(lineas[i].precio)).sort((a, b) => b - a);
+      const grupos = n > 1 ? Math.floor(unidades.length / n) : 0;
+      if (!grupos || !(precioPack > 0)) continue;
+      const antes = unidades.reduce((a, x) => a + x, 0);
+      const despues = grupos * precioPack + unidades.slice(grupos * n).reduce((a, x) => a + x, 0);
+      if (despues >= antes) continue;
+      const f = despues / antes;
+      for (const i of idx) base[i] = Math.round(lineas[i].precio * f * 100) / 100;
+      const real = Math.round(idx.reduce((a, i) => a + (lineas[i].precio - base[i]) * lineas[i].cant, 0) * 100) / 100;
+      descuento += real;
+      usados.push({ nombre: pk.nombre || k, grupos, descuento: real });
+    }
+    return { base, descuento: Math.round(descuento * 100) / 100, usados };
+  };
   aplicarAjustes.conDescuento = function (lineas, cfg, extra, cupon) {
     const subtotal = lineas.reduce((a, l) => a + l.precio * l.cant, 0);
-    const pct = cfg && cfg.desde > 0 && subtotal >= cfg.desde ? Number(cfg.porcentaje) || 0 : 0;
+    const pk = aplicarAjustes.conPacks(lineas, cfg && cfg.packs);
+    const subPack = Math.round((subtotal - pk.descuento) * 100) / 100;
+    const pct = cfg && cfg.desde > 0 && subPack >= cfg.desde ? Number(cfg.porcentaje) || 0 : 0;
     const suma = ps => Math.round(ps.reduce((a, p, i) => a + p * lineas[i].cant, 0) * 100) / 100;
-    const conMonto = lineas.map(l => Math.round(l.precio * (100 - pct)) / 100);
+    const conMonto = pk.base.map(p => Math.round(p * (100 - pct)) / 100);
     const totalMonto = suma(conMonto);
     const pctT = Number(extra) > 0 ? Number(extra) : 0;
     const conTransf = pctT ? conMonto.map(p => Math.round(p * (100 - pctT)) / 100) : conMonto;
@@ -71,7 +95,7 @@
     const pctC = Number(cupon) > 0 ? Number(cupon) : 0;
     const precios = pctC ? conTransf.map(p => Math.round(p * (100 - pctC)) / 100) : conTransf;
     const total = suma(precios);
-    return { subtotal, porcentaje: pct, descuento: Math.round((subtotal - totalMonto) * 100) / 100,
+    return { subtotal, descuentoPack: pk.descuento, packs: pk.usados, porcentaje: pct, descuento: Math.round((subPack - totalMonto) * 100) / 100,
       porcentajeTransferencia: pctT, descuentoTransferencia: Math.round((totalMonto - totalTransf) * 100) / 100,
       porcentajeCupon: pctC, descuentoCupon: Math.round((totalTransf - total) * 100) / 100, total, precios };
   };

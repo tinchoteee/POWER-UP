@@ -973,3 +973,6 @@ html:not(.sin-intro) .hero__title .line:nth-child(2) .word { animation-delay: 1.
 body.top-oculto .header { transform: translateY(calc(-100% - 24px)); }
 body.top-oculto .shop .filters { top: 0; }
 @media (prefers-reduced-motion: reduce) { .header { transition: none; } }
+/* Promo "llevá 2" en la página del producto (DROP 02 mallas) */
+.precio-pack { color: var(--white); }
+.precio-pack + .precio-transf { margin-top: -18px; }

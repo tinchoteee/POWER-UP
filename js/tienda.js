@@ -103,7 +103,7 @@ const DESCUENTO = CATALOGO.descuento || { desde: 0, porcentaje: 0 };
 // Código de descuento del cartel de bienvenida ({ codigo, porcentaje }); el servidor lo vuelve a revisar al cobrar
 let cupon = leer("powerup-cupon", null);
 if (cupon && cupon.hasta && Date.now() > new Date(cupon.hasta).getTime()) { cupon = null; escribir("powerup-cupon", null); }
-const cuenta = extra => aplicarAjustes.conDescuento(carrito.map(i => ({ precio: precioDe(producto(i.id), i.color), cant: i.cant })), DESCUENTO, extra, cupon ? cupon.porcentaje : 0);
+const cuenta = extra => aplicarAjustes.conDescuento(carrito.map(i => ({ precio: precioDe(producto(i.id), i.color), cant: i.cant, pack: (producto(i.id) || {}).pack })), DESCUENTO, extra, cupon ? cupon.porcentaje : 0);
 const totalProductos = () => cuenta().total;
 const hayConsultar = () => carrito.some(problemaItem);
 const detalleItem = i => { const p = producto(i.id), c = colorDe(p, i.color); return `${c && (p.colores || []).length > 1 ? c.nombre + " · " : ""}Talle ${i.talle}`; };
@@ -178,6 +178,8 @@ function pintarCarrito() {
   const sinPrecio = carrito.some(i => !(precioDe(producto(i.id), i.color) > 0));
   const cta = cuenta();
   $("#cartTotal").textContent = sinPrecio ? (sub ? pesos(cta.total) + " + a consultar" : "A consultar") : pesos(cta.total);
+  $("#filaPack").hidden = !cta.descuentoPack;
+  if (cta.descuentoPack) $("#filaPack").innerHTML = `<span>Promo ${esc(cta.packs.map(x => x.nombre).join(" + "))}</span><span>−${pesos(cta.descuentoPack)}</span>`;
   $("#filaDescuento").hidden = !cta.porcentaje;
   if (cta.porcentaje) $("#filaDescuento").innerHTML = `<span>Descuento ${cta.porcentaje}% OFF</span><span>−${pesos(cta.descuento)}</span>`;
   $("#filaCupon").hidden = !cta.porcentajeCupon;
@@ -414,6 +416,10 @@ function pintarProducto() {
   }
   $("#pAhorro").hidden = !ahorros.length;
   $("#pAhorro").innerHTML = ahorros.join("<br>");
+  // Promo "llevá 2" (productos.js → descuento.packs): se avisa en la página del producto
+  const pk = p.pack && ((CATALOGO.descuento || {}).packs || {})[p.pack];
+  $("#pPack").hidden = !pk;
+  if (pk) $("#pPack").innerHTML = `🔥 <b>Llevá ${pk.cant} por ${pesos(pk.precio)}</b> ${esc(pk.texto || "")}`;
   $("#pTransf").hidden = !(transf && transf.porcentaje && base > 0);
   if (!$("#pTransf").hidden) $("#pTransf").innerHTML = `${colSel || !rangoDe(p) || rangoDe(p).min === rangoDe(p).max ? "" : "Desde "}<b>${pesos(Math.round(base * (100 - transf.porcentaje) / 100))}</b> con transferencia (${transf.porcentaje}% OFF)`;
 
@@ -538,6 +544,7 @@ function pintarCheckout() {
   const envio = ck.opcion ? ck.opcion.precio : null;
   const cta = cuenta();
   $("#resCuentas").innerHTML = `<div><span>Subtotal</span><span>${pesos(cta.subtotal)}</span></div>
+    ${cta.descuentoPack ? `<div class="ok"><span>Promo ${esc(cta.packs.map(x => x.nombre).join(" + "))}</span><span>−${pesos(cta.descuentoPack)}</span></div>` : ""}
     ${cta.porcentaje ? `<div class="ok"><span>Descuento ${cta.porcentaje}% OFF</span><span>−${pesos(cta.descuento)}</span></div>` : ""}
     ${cta.porcentajeCupon ? `<div class="ok"><span>Código ${esc(cupon.codigo)} · ${cta.porcentajeCupon}% OFF</span><span>−${pesos(cta.descuentoCupon)}</span></div>` : ""}
     <div><span>Envío</span><span>${envio == null ? '<span class="gris">Se calcula en el paso 2</span>' : envio ? pesos(envio) : '<span class="ok">Gratis</span>'}</span></div>
