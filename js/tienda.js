@@ -349,7 +349,8 @@ function fechaLlegada() {
 
 function mostrarProducto(id) {
   const p = producto(id);
-  if (!p) { location.hash = ""; return; }
+  // Un producto cargado desde el editor puede no estar todavía: se espera al stock actualizado antes de volver al inicio
+  if (!p) { if (!stockListo) { productoPendiente = true; return; } location.hash = ""; return; }
   if (sel.id !== id) medir("ViewContent", { content_ids: [String(id)], content_name: p.nombre, content_type: "product", value: (rangoDe(p) || {}).min || 0 });
   if (sel.id !== id) Object.assign(sel, { id, color: p.colores && p.colores.length === 1 ? p.colores[0].id : null, talle: null, foto: null });
   document.title = `${p.nombre} · POWER UP Store`;
@@ -1106,6 +1107,7 @@ function refrescarVista() {
   else if (!$("#vista-checkout").hidden) { if (!carrito.length || hayConsultar()) { location.hash = ""; abrirCarrito(); } else pintarCheckout(); }
   else pintarCatalogo();
 }
+let stockListo = false, productoPendiente = false;
 async function actualizarStock() {
   try {
     const r = await fetch("/api/stock", { cache: "no-store" });
@@ -1116,9 +1118,14 @@ async function actualizarStock() {
     // Si en el carrito hay más unidades de las que quedan, se baja a las que hay
     let bajo = false;
     for (const i of carrito) { const p = producto(i.id); const m = p ? maxCant(p, i.color, i.talle) : 10; if (m > 0 && i.cant > m) { i.cant = m; bajo = true; } }
-    if (bajo) escribir("powerup-carrito", carrito);
-    refrescarVista();
+    // Lo que se sacó de la tienda desde el editor (producto o color) sale del carrito
+    const antes = carrito.length;
+    carrito = carrito.filter(i => { const p = producto(i.id); return p && (!i.color || !(p.colores || []).length || (p.colores || []).some(c => c.id === i.color)); });
+    if (bajo || carrito.length !== antes) escribir("powerup-carrito", carrito);
+    stockListo = true;
+    if (productoPendiente) { productoPendiente = false; ruta(); } else refrescarVista();
   } catch (e) { /* sin conexión: se usa el último stock conocido */ }
+  finally { if (!stockListo) { stockListo = true; if (productoPendiente) { productoPendiente = false; ruta(); } } }
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") actualizarStock(); });
 

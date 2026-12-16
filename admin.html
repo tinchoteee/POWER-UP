@@ -92,6 +92,62 @@
   .check{background:var(--blanco);padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
   .check .ic{font-size:20px;line-height:1.2}
   .check p{margin:2px 0 0;color:var(--tinta-2);font-size:14px}
+  /* Sacar, nombre, talles, fotos y productos nuevos */
+  .ficha-h{grid-template-columns:64px 1fr auto}
+  .sacar{border:2px solid var(--borde);background:var(--blanco);width:42px;height:42px;font-size:18px;cursor:pointer}
+  .sacar:hover{border-color:var(--error)}
+  .sacar-color{border:1px solid var(--borde);background:var(--blanco);width:30px;height:30px;font-size:13px;cursor:pointer;padding:0}
+  .ficha.eliminada{opacity:.75}
+  .ficha.eliminada .ficha-h{grid-template-columns:64px 1fr}
+  .titulo-sacados{font-size:16px;margin:18px 0 0;text-transform:uppercase;letter-spacing:.06em}
+  .fila-nombre{display:grid;gap:6px;font-weight:600;font-size:15px}
+  .nombre-orig{color:var(--tinta-2);font-size:13px;margin-top:-6px}
+  .btn-mini{border:1.5px solid var(--borde);background:var(--blanco);padding:5px 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--tinta)}
+  .btn-mini:hover{border-color:var(--tinta)}
+  .talles-modelo{display:grid;gap:8px;font-weight:600;font-size:15px}
+  .talles-modelo small{font-weight:400;color:var(--tinta-2)}
+  .chips-t{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .chip-t{min-width:46px;height:36px;border:2px solid var(--borde);background:var(--blanco);color:#aaa;font-weight:700;cursor:pointer;text-decoration:line-through}
+  .chip-t[aria-pressed="true"]{border-color:var(--tinta);background:var(--tinta);color:var(--blanco);text-decoration:none}
+  .otro-talle{width:76px;height:36px;padding:4px 8px;text-transform:uppercase}
+  .mas-datos{font-size:15px}
+  .mas-datos summary{cursor:pointer;font-weight:600;padding:4px 0}
+  .mas-datos[open]{display:grid;gap:10px}
+  .fila-foto{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .fila-foto img{width:48px;height:60px;object-fit:cover;background:var(--gris)}
+  .fila-foto img.otra{opacity:.85}
+  .agregar-color{font-size:12px;padding:10px 14px}
+  .colores-sacados{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--tinta-2)}
+  .tag-nuevo{background:var(--tinta);color:var(--blanco);padding:1px 6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .ficha.recien{box-shadow:0 0 0 3px var(--ok)}
+  .dlg{border:2px solid var(--tinta);padding:0;width:min(640px,calc(100vw - 20px));max-height:calc(100dvh - 20px);display:none;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .dlg[open]{display:flex}
+  .dlg::backdrop{background:rgba(0,0,0,.5)}
+  .dlg-cuerpo{overflow:auto;padding:20px;display:grid;gap:14px}
+  .dlg-cuerpo h2{font-family:var(--display);font-weight:400;font-size:28px;margin:0;text-transform:uppercase}
+  .dlg-pie{display:flex;gap:10px;justify-content:flex-end;padding:12px 20px;border-top:2px solid var(--tinta);background:var(--blanco)}
+  .dlg-pie .btn{width:auto}
+  .f-campo{display:grid;gap:6px;font-weight:600;font-size:15px}
+  .f-campo small{font-weight:400;color:var(--tinta-2)}
+  .f-fila{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+  .f-fila .f-campo{min-width:140px}
+  .f-check{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600}
+  .f-hex{width:56px;height:46px;padding:2px;border:2px solid var(--borde);background:var(--blanco)}
+  .f-color{border:2px solid var(--borde);padding:14px;display:grid;gap:12px;margin:0;position:relative}
+  .f-color legend{font-weight:700;padding:0 6px;text-transform:uppercase;letter-spacing:.06em;font-size:13px}
+  .f-quitar{position:absolute;top:-8px;right:12px}
+  .f-foto{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:start}
+  .f-vista{aspect-ratio:4/5;overflow:hidden;background:var(--gris);display:grid;place-items:center;color:var(--tinta-2);font-size:13px;text-align:center}
+  .f-vista img{width:100%;height:100%;object-fit:cover}
+  .f-foto-acc{display:grid;gap:8px;align-content:start}
+  .f-foto-tit small{font-weight:400;color:var(--tinta-2)}
+  .f-elegir{width:auto;justify-self:start;cursor:pointer}
+  .f-mas-foto{font-size:12px;padding:9px 12px;justify-self:start;width:auto}
+  .f-modos{display:grid;gap:6px;font-size:14px}
+  .f-modos label{display:flex;gap:8px;align-items:center}
+  .f-color .chip{display:grid;place-items:center}
+  .btn-nuevo{margin-bottom:12px}
+  @media (max-width:520px){.f-foto{grid-template-columns:96px 1fr}}
 </style>
 </head>
 <body>
@@ -127,6 +183,8 @@
     <section id="tab-stock">
       <p class="ayuda" style="margin-bottom:12px">En el cuadradito de abajo de cada talle poné <b>cuántas unidades hay</b>: con cada venta se descuentan solas y, cuando llegan a 0, el talle aparece <b>agotado</b> en la tienda. Si lo dejás vacío (–), no se lleva la cuenta y podés tocar el talle para marcarlo agotado (tachado) o disponible (verde). Los cambios se ven en la tienda unos segundos después de guardar.</p>
       <p class="ayuda" style="margin-bottom:12px"><b>Ofertas:</b> en <b>Oferta</b> poné el precio rebajado y en <b>Precio normal</b> el precio de siempre: la tienda cobra la oferta y muestra el normal tachado con el % de descuento. Para sacar la oferta, borrá el casillero Oferta. Ojo: el precio normal tiene que ser uno que cobraste de verdad (lo exige la ley de Lealtad Comercial).</p>
+      <p class="ayuda" style="margin-bottom:12px"><b>Control total:</b> en cada ficha podés cambiar el <b>nombre</b>, los <b>talles que vendés</b>, la <b>descripción</b> y la <b>etiqueta</b>, cambiar las <b>fotos</b> de cada color, agregar <b>otro color</b>, y con los tachitos 🗑 sacar un color o el producto entero de la tienda (se pueden volver a mostrar).</p>
+      <button class="btn btn-nuevo" id="nuevoProducto" type="button">+ Agregar producto nuevo</button>
       <input class="in" id="buscar" placeholder="Buscar producto…" aria-label="Buscar producto" style="margin-bottom:12px">
       <div class="lista-prod" id="listaProd"></div>
     </section>
@@ -174,6 +232,13 @@
   </div>
 </div>
 
+<dialog id="dlg" class="dlg" aria-labelledby="dlgTitulo">
+  <div class="dlg-cuerpo" id="dlgCuerpo"></div>
+  <div class="dlg-pie">
+    <button class="btn btn-borde" id="dlgCancelar" type="button">Cancelar</button>
+    <button class="btn" id="dlgOk" type="button">Guardar</button>
+  </div>
+</dialog>
 <script src="js/productos.js"></script>
 <script src="js/ajustes.js"></script>
 <script src="js/admin.js"></script>

@@ -99,6 +99,7 @@ const TIPOS = {
   "conjunto": { detalle: "Remera + short", caja: "conjunto" },
   "remera": { detalle: "Remera", caja: "conjunto" },
   "short": { detalle: "Short", caja: "conjunto" },
+  "malla": { detalle: "Malla", caja: "conjunto", tipo: "mallas" },
   "conjunto-buzo": { detalle: "Buzo + pantalón", caja: "buzo" },
   "buzo": { detalle: "Buzo", caja: "conjunto" },
   "pantalon": { detalle: "Pantalón", caja: "conjunto" },
@@ -156,6 +157,8 @@ async function nuevoProducto(body) {
   const detalle = texto(e.detalle, 40) || tipo.detalle;
   if (detalle) producto.detalle = detalle;
   if (tipo.caja !== "conjunto") producto.caja = tipo.caja;
+  if (tipo.tipo) producto.tipo = tipo.tipo;
+  if (e.pack && ((CATALOGO.descuento || {}).packs || {})[e.pack]) producto.pack = e.pack;
   const etiqueta = texto(e.etiqueta, 24);
   if (etiqueta) producto.etiqueta = etiqueta;
   const pares = {};

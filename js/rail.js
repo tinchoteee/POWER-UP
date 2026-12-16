@@ -70,9 +70,9 @@
     const D = DIS[look], ids = [D.remera, D.short];
     const prenda = (pieza, id) => `<div class="colgada colgada--${pieza}">
         <span class="percha" aria-hidden="true"></span>
-        <img src="${img(pieza, look, color)}" alt="${producto(id).nombre} ${color}" decoding="async">
+        <img src="${img(pieza, look, color)}" alt="${(producto(id) || {}).nombre} ${color}" decoding="async">
         <div class="colgada__dato"><span>${pieza === "remera" ? "REMERA" : "SHORT"}</span><b>${plata(precio(id, color))}</b></div>
-        <button class="mas" data-id="${id}" data-pieza="${pieza}" aria-label="Sumar ${producto(id).nombre}">+ SUMAR</button>
+        <button class="mas" data-id="${id}" data-pieza="${pieza}" aria-label="Sumar ${(producto(id) || {}).nombre}">+ SUMAR</button>
       </div>`;
     panel.innerHTML = `<div class="looks__ficha">
         <p class="eti">EN ESTE LOOK</p>
@@ -113,7 +113,7 @@
   $("#perCant").textContent = prendas.length;
   const det = $("#perDetalle"), grande = $("#perGrande"), info = $("#perInfo");
   function pintarFila() {
-    fila.innerHTML = prendas.map((p, i) => `<button class="perchita perchita--${p.pieza}" data-i="${i}" style="--i:${i}" aria-label="${producto(p.id).nombre}">
+    fila.innerHTML = prendas.map((p, i) => `<button class="perchita perchita--${p.pieza}" data-i="${i}" style="--i:${i}" aria-label="${(producto(p.id) || {}).nombre}">
         <span class="percha" aria-hidden="true"></span>
         <img src="${img(p.pieza, p.d, p.c)}" alt="" decoding="async" loading="lazy">
       </button>`).join("");
@@ -136,7 +136,7 @@
   function abrir(i, desde) {
     abierta = i; tallePer = ""; colorPer = prendas[i].c;
     const p = prendas[i];
-    grande.innerHTML = `<span class="percha percha--grande" aria-hidden="true"></span><img src="${img(p.pieza, p.d, colorPer)}" alt="${producto(p.id).nombre}">`;
+    grande.innerHTML = `<span class="percha percha--grande" aria-hidden="true"></span><img src="${img(p.pieza, p.d, colorPer)}" alt="${(producto(p.id) || {}).nombre}">`;
     pintarInfo(); det.hidden = false; fila.classList.add("apagada");
     [...fila.children].forEach(b => b.classList.toggle("fuera", +b.dataset.i === i));
     const im = grande.querySelector("img");
