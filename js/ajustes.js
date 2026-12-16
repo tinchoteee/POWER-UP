@@ -4,20 +4,34 @@
 // Forma de los ajustes guardados:
 // { productos: { "1": { precio: 32000, antes: 40000, agotado: false,     ← antes: precio normal tachado (oferta)
 //                       colores: { "negro": { precio: 34000, agotado: false, sinTalle: ["S", "XL"] } } } },
-//   pares: { "1|negro|M": 3 } }   ← unidades que hay de cada talle (se descuentan solas con cada venta).
+//   pares: { "1|negro|M": 3 },     ← unidades que hay de cada talle (se descuentan solas con cada venta).
 //                                  Un talle sin número no lleva la cuenta; con 0 queda agotado.
+//   extra: { productos: [ ...productos nuevos cargados desde el editor, con la misma forma que productos.js ],
+//            colores: { "41": [ ...colores nuevos cargados desde el editor para un producto que ya estaba ] } } }
+// Desde el editor también se puede cambiar: nombre, desc, etiqueta, talles (lista nueva), eliminado (sacado de la tienda),
+// y en cada color: eliminado, foto y fotos (foto principal y las demás; "f/<código>.jpg" = foto subida desde el editor).
 // Los talles se manejan siempre como texto ("S", "M", "40"…).
 (function (fn) {
   if (typeof module !== "undefined" && module.exports) module.exports = fn;
   else window.aplicarAjustes = fn;
 })((function () {
   function aplicarAjustes(productos, ajustes) {
+    productos = aplicarAjustes.unir(productos, ajustes && ajustes.extra);
     const aj = (ajustes && ajustes.productos) || {};
     const pares = (ajustes && ajustes.pares) || {};
-    // Los productos o colores con oculto:true están desactivados: no se muestran ni se pueden comprar
-    return productos.filter(p => !p.oculto).map(original => {
+    // Los productos o colores con oculto:true están desactivados: no se muestran ni se pueden comprar.
+    // Los que el dueño sacó desde el editor ("Sacar de la tienda") tienen eliminado:true en los ajustes (producto o color).
+    const colorFuera = (a, c) => Boolean(a && a.colores && a.colores[c.id] && a.colores[c.id].eliminado);
+    return productos.filter(p => !p.oculto && !(aj[p.id] && aj[p.id].eliminado)
+      // si se sacaron todos sus colores, el modelo tampoco se muestra
+      && !((p.colores || []).length && (p.colores || []).every(c => c.oculto || colorFuera(aj[p.id], c)))).map(original => {
       const a = aj[original.id] || {};
-      const p = { ...original, talles: (original.talles || []).map(String), colores: (original.colores || []).filter(c => !c.oculto).map(c => ({ ...c })) };
+      const p = { ...original, talles: (original.talles || []).map(String), colores: (original.colores || []).filter(c => !c.oculto && !colorFuera(a, c)).map(c => ({ ...c })) };
+      // Cambios de textos y talles hechos desde el editor (pisan a productos.js)
+      if (typeof a.nombre === "string" && a.nombre.trim()) p.nombre = a.nombre.trim();
+      if (typeof a.desc === "string" && a.desc.trim()) p.desc = a.desc.trim();
+      if (typeof a.etiqueta === "string") p.etiqueta = a.etiqueta.trim();   // "" = sin etiqueta
+      if (Array.isArray(a.talles) && a.talles.length) p.talles = a.talles.map(String);
       if (a.precio > 0) p.precio = a.precio;
       // Oferta cargada desde el editor: "antes" es el precio normal que se muestra tachado (0 = sin oferta)
       if (a.antes != null && a.antes >= 0) { p.antes = a.antes; p.antesEditor = true; }
@@ -25,6 +39,8 @@
       for (const c of p.colores) {
         const ac = (a.colores && a.colores[c.id]) || {};
         if (ac.precio > 0) c.precio = ac.precio;
+        if (aplicarAjustes.fotoOk(ac.foto)) { c.foto = ac.foto; if (!Array.isArray(ac.fotos)) c.fotos = []; }   // foto cambiada desde el editor
+        if (Array.isArray(ac.fotos)) c.fotos = ac.fotos.filter(aplicarAjustes.fotoOk);
         c.agotado = Boolean(ac.agotado);
         c.sinTalle = Array.isArray(ac.sinTalle) ? ac.sinTalle.map(String) : [];
         c.pares = {};
@@ -40,6 +56,22 @@
       return p;
     });
   }
+  // Foto subida desde el editor (se sirve desde la base de datos en /f/<código>.jpg) o una de img/
+  aplicarAjustes.fotoSubida = f => typeof f === "string" && /^f\/[a-f0-9]{16,64}\.jpg$/.test(f);
+  aplicarAjustes.fotoOk = f => aplicarAjustes.fotoSubida(f) || (typeof f === "string" && /^img\/[\w.\-\/]+\.(jpe?g|png|webp)$/i.test(f));
+  // Suma al catálogo lo cargado desde el editor: productos nuevos y colores nuevos de productos que ya estaban.
+  // No repite: si un producto o color ya está (mismo id), queda el que estaba. Devuelve una lista nueva.
+  aplicarAjustes.unir = function (productos, extra) {
+    if (!extra || (!(extra.productos || []).length && !Object.keys(extra.colores || {}).length)) return productos;
+    const cols = extra.colores || {};
+    const lista = productos.map(p => {
+      const mas = (cols[p.id] || []).filter(c => c && c.id && !(p.colores || []).some(x => x.id === c.id));
+      return mas.length ? { ...p, colores: [...(p.colores || []), ...mas] } : p;
+    });
+    const ids = new Set(lista.map(p => p.id));
+    for (const p of extra.productos || []) if (p && p.id && !ids.has(p.id)) { lista.push(p); ids.add(p.id); }
+    return lista;
+  };
   // Precio de un producto en un color (el del color si tiene uno propio; si no, el del modelo). 0 = a consultar.
   aplicarAjustes.precioDe = function (p, colorId) {
     const c = (p.colores || []).find(x => x.id === colorId);

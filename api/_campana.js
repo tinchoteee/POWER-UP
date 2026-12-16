@@ -22,8 +22,10 @@ function paso(n) {
 }
 
 // Productos para mostrar: los más nuevos primero, rotando en cada email para no repetir siempre los mismos
-function vidriera(n, cuantos = 4) {
-  const lista = CATALOGO.productos.filter(p => !p.oculto && p.precio > 0).sort((a, b) => b.id - a.id);
+// (lista = productos actuales, con los cambios del editor; la arma quien llama con productosActuales)
+let ACTUALES = null;   // productos con los cambios del editor (se cargan al empezar cada corrida)
+function vidriera(n, cuantos = 4, actuales = ACTUALES || CATALOGO.productos) {
+  const lista = actuales.filter(p => !p.oculto && !p.agotado && p.precio > 0).sort((a, b) => b.id - a.id);
   const desde = (n * cuantos) % lista.length;
   return [...lista, ...lista].slice(desde, desde + cuantos);
 }
@@ -99,6 +101,7 @@ async function armar(s, p, n, { prueba = false, codigoUsado = false } = {}) {
 
 // Vuelta diaria. → { enviados, saltados, pendientes, error }
 async function correr({ maximo } = {}) {
+  try { ACTUALES = await require("./_catalogo.js").productosActuales(); } catch (e) { ACTUALES = null; }
   const c = cfg();
   if (!c.activa) return { enviados: 0, motivo: "campaña apagada (productos.js → campana.activa)" };
   if (!db.hayDB()) return { enviados: 0, motivo: "sin base de datos" };
@@ -160,6 +163,7 @@ async function correr({ maximo } = {}) {
 
 // Un ejemplo de cada tipo de email a AVISOS_EMAIL (botón del editor)
 async function prueba() {
+  try { ACTUALES = await require("./_catalogo.js").productosActuales(); } catch (e) { ACTUALES = null; }
   const s = { email: process.env.AVISOS_EMAIL, codigo: "POWER-EJEMPLO", token: "prueba" };
   const tipos = [{ tipo: "recordatorio" }, { tipo: "vidriera" }, { tipo: "codigo", ...(((cfg().pasos || []).find(p => p.tipo === "codigo")) || {}) }];
   let enviados = 0, error = null;

@@ -55,3 +55,25 @@ Tienda online de ropa (conjuntos remera + short) del mismo dueño que Nací Rein
 - 2026-12-09 (reels guardados del dueño): talle sin stock se puede tocar y muestra "Sin stock en M en Negro", el mismo talle en otro color y "Avisame por WhatsApp cuando vuelva" (`pintarSinStock`); fecha estimada de llegada abajo del precio (`fechaLlegada`, `envio.diasEstimados` 3–7 hábiles, estimado de Claude: confirmar con el dueño); el encabezado (cápsula) se esconde al bajar y vuelve al subir (`body.top-oculto`).
 - 2026-12-11: remeras del DROP 01 bajadas a $20.000 (pedido del dueño); shorts $23.000 y conjuntos $37.000 sin cambios.
 - 2026-12-16: **DROP 02 · mallas** (pedido del dueño, fotos propias sobre el piso de granito, recortadas con rembg sobre #f2f2f2; la negra y la gris de Billabong Metallica tienen frente y espalda): ids 50–58 (Tavernity gris, Billabong Metallica negra y gris, Billabong tiburón, rasta, naranja, franjas azul, Hurley degradé rosa, Quiksilver rayada roja). $29.500 cada una, talles M, L y XL ("talles grandes, corte old school", en la descripción), etiqueta "DROP 02", `tipo: "mallas"` (sección Mallas, primera en `tipos`), líneas nuevas billabong/hurley/quiksilver/tavernity (marcas ajenas, mismo riesgo que Jordan, etc.). **Promo 2 por $48.500**: `descuento.packs.mallas` + `pack: "mallas"` en cada malla; `aplicarAjustes.conPacks` arma grupos de 2 (las más caras primero) y se aplica antes que el 10% por monto, el código y la transferencia (se suman). Se ve en la página del producto (#pPack), en el carrito (#filaPack), en el resumen del checkout y en el email/Mercado Pago ("Promo 2 mallas"). El envío gratis se sigue midiendo con el subtotal sin descuentos.
+- **2026-12-16: editor con control total** (pedido del dueño: "lo mismo que hicimos con Nací Reina"), copiado de `todo20` y adaptado a ropa. En cada ficha de Stock y precios:
+  - **Nombre**, con "↩ Volver al nombre de antes".
+  - **Talles que vendés**: botones XS…XXXL más "Otro" (letras o números de hasta 5). Se guardan en `ajustes.productos[id].talles` y `aplicarAjustes` los pone en lugar de los de productos.js; el servidor los valida (`listaTalles`, orden XS→XXXL y después números). Hay "↩ Volver a los de antes".
+  - **Descripción y etiqueta** (desplegable; etiqueta vacía = sin etiqueta).
+  - **Tachito grande**: saca el modelo (`eliminado`); abajo de todo queda "Sacados de la tienda" para volver a mostrarlo.
+  - **Tachito chico**: saca un color (`colores[cid].eliminado`; no deja sacar el último). Abajo de la ficha queda "Colores sacados: ↩ …".
+  - **"📷 Cambiar fotos"** por color: foto principal + hasta 3 más; reemplazan todas (`colores[cid].foto` + `fotos`). Hay "↩ Volver a las fotos de antes".
+  - **"+ Agregar otro color de este modelo"**.
+  - Tocar un talle con unidades lo pasa a 0.
+- **Botón "+ Agregar producto nuevo"**: nombre, qué es (conjunto / remera / short / malla / conjunto buzo + pantalón / buzo / pantalón / otro), marca/línea (`lineas`), descripción, precio, etiqueta, talles y colores (nombre, bolita, fotos y unidades por talle; 1 por defecto).
+  - Malla → `tipo: "mallas"` y la opción de entrar en la promo 2 por $48.500 (`pack`). Conjunto buzo → `caja: "buzo"`.
+  - Productos y colores nuevos van en Redis `powerup:extra` = `{ productos, colores: { id: [...] } }`. `aplicarAjustes.unir` los suma en la página y en el servidor; `_catalogo.cargarExtra()` los suma a `CATALOGO.productos` del servidor (lo llaman admin, `_procesar` y `_campana` vía productosActuales).
+  - Ids nuevos = el más alto + 1 (como mínimo 50; el 24 nunca se reusa).
+  - Si un producto del editor se pasa a productos.js, usar el MISMO id y borrarlo de `extra`.
+- **Fotos del editor**:
+  - Se achican en el navegador a **1200×1500 (4:5) sobre #f2f2f2**. Opciones: "Llenar el cuadro", "Que entre entera" o "✨ Sacar el fondo con IA" (`js/fondo-ia.js`, BiRefNet lite en el navegador, solo con placa de video WebGPU; llena los agujeros de la silueta).
+  - Se guardan en Redis `fotos:<huella>` y se sirven en `/f/<huella>.jpg` (rewrite → `api/stock.js?op=foto`, caché de un año). Sigue habiendo 12 funciones.
+  - Las fotos `f/…` no tienen versiones `img/r/` (la tienda usa la grande).
+- **Tienda**:
+  - Un `#p/ID` de un producto nuevo espera al stock antes de volver al inicio.
+  - Lo sacado desde el editor sale solo del carrito.
+  - `rail.js` no se rompe si se saca una prenda del drop.
