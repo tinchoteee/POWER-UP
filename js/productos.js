@@ -19,7 +19,9 @@
 
   // Descuento por monto: cuando los productos suman "desde" o más, se descuenta "porcentaje" a cada producto.
   // (No se aplica al envío.) desde: 0 = sin descuento.
-  descuento: { desde: 120000, porcentaje: 10 },   // pedido del dueño 2026-10-31
+  descuento: { desde: 120000, porcentaje: 10,
+    // Promos "llevá N y pagás $X" (los productos con pack: "mallas" entran en esa promo). Se aplica antes que los otros descuentos.
+    packs: { mallas: { nombre: "2 mallas", cant: 2, precio: 48500, texto: "(te ahorrás $10.500)" } } },   // pedido del dueño 2026-10-31
   // Descuento extra por pagar con transferencia bancaria (sobre los productos, después del de monto). 0 = sin transferencia.
   // Los datos de la cuenta (alias, CBU, titular) se cargan en Vercel: TRANSFERENCIA_ALIAS, TRANSFERENCIA_CBU, TRANSFERENCIA_TITULAR.
   transferencia: { porcentaje: 10 },
@@ -69,6 +71,7 @@
   // Solo se muestran las que tienen al menos un producto.
   lineas: {
     powerup: "POWER UP",
+    billabong: "Billabong", hurley: "Hurley", quiksilver: "Quiksilver", tavernity: "Tavernity",
     jordan: "Jordan",
     trapstar: "Trapstar",
     sp5der: "Sp5der",
@@ -82,6 +85,7 @@
   // El tipo de cada producto sale de su "detalle": "Remera + short" o "Buzo + pantalón" = conjunto, "Remera" = remera, etc.
   // Un producto puede forzarlo con  tipo: "remeras".
   tipos: {
+    mallas: "Mallas",
     conjuntos: "Conjuntos",
     remeras: "Remeras",
     shorts: "Shorts",
@@ -99,6 +103,61 @@
   // detalle: texto chico debajo del nombre · drop: true = aparece en "El Drop" (los primeros 3) · etiqueta: cartelito sobre la foto
   // antes: precio anterior real que se muestra tachado (ver "ofertaHasta")
   productos: [
+    // DROP 02 · mallas (2026-12-16, pedido del dueño): $29.500 cada una, 2 por $48.500 (descuento.packs.mallas). Talles M, L y XL, talles grandes old school.
+    { id: 50, cat: "tavernity", tipo: "mallas", pack: "mallas", nombre: "Malla Tavernity Gris", detalle: "Malla", etiqueta: "DROP 02",
+      desc: "Malla de baño Tavernity Gris, nueva con etiqueta. Talles grandes, corte old school: holgada y larga, calza más grande de lo normal. Llevando 2 mallas te quedan las 2 por $48.500.",
+      precio: 29500, talles: ["M", "L", "XL"],
+      colores: [
+        { id: "gris", nombre: "Gris", hex: "#9A9A9A", foto: "img/malla-tavernity-gris.jpg" }
+      ] },
+    { id: 51, cat: "billabong", tipo: "mallas", pack: "mallas", nombre: "Malla Billabong Metallica Negra", detalle: "Malla", etiqueta: "DROP 02",
+      desc: "Malla de baño Billabong Metallica Negra, nueva con etiqueta. Talles grandes, corte old school: holgada y larga, calza más grande de lo normal. Llevando 2 mallas te quedan las 2 por $48.500.",
+      precio: 29500, talles: ["M", "L", "XL"],
+      colores: [
+        { id: "negro", nombre: "Negro", hex: "#151515", foto: "img/malla-billabong-metallica-negra.jpg", fotos: ["img/malla-billabong-metallica-negra-2.jpg"] }
+      ] },
+    { id: 52, cat: "billabong", tipo: "mallas", pack: "mallas", nombre: "Malla Billabong Metallica Gris", detalle: "Malla", etiqueta: "DROP 02",
+      desc: "Malla de baño Billabong Metallica Gris, nueva con etiqueta. Talles grandes, corte old school: holgada y larga, calza más grande de lo normal. Llevando 2 mallas te quedan las 2 por $48.500.",
+      precio: 29500, talles: ["M", "L", "XL"],
+      colores: [
+        { id: "gris", nombre: "Gris", hex: "#55525A", foto: "img/malla-billabong-metallica-gris.jpg", fotos: ["img/malla-billabong-metallica-gris-2.jpg"] }
+      ] },
+    { id: 53, cat: "billabong", tipo: "mallas", pack: "mallas", nombre: "Malla Billabong Tiburón", detalle: "Malla", etiqueta: "DROP 02",
+      desc: "Malla de baño Billabong Tiburón, nueva con etiqueta. Talles grandes, corte old school: holgada y larga, calza más grande de lo normal. Llevando 2 mallas te quedan las 2 por $48.500.",
+      precio: 29500, talles: ["M", "L", "XL"],
+      colores: [
+        { id: "blanco-negro", nombre: "Blanco y negro", hex: "#F4F4F4", foto: "img/malla-billabong-tiburon.jpg" }
+      ] },
+    { id: 54, cat: "billabong", tipo: "mallas", pack: "mallas", nombre: "Malla Billabong Rasta", detalle: "Malla", etiqueta: "DROP 02",
+      desc: "Malla de baño Billabong Rasta, nueva con etiqueta. Talles grandes, corte old school: holgada y larga, calza más grande de lo normal. Llevando 2 mallas te quedan las 2 por $48.500.",
+      precio: 29500, talles: ["M", "L", "XL"],
+      colores: [
+        { id: "rasta", nombre: "Rasta", hex: "#D93A2B", foto: "img/malla-billabong-rasta.jpg" }
+      ] },
+    { id: 55, cat: "billabong", tipo: "mallas", pack: "mallas", nombre: "Malla Billabong Naranja", detalle: "Malla", etiqueta: "DROP 02",
+      desc: "Malla de baño Billabong Naranja, nueva con etiqueta. Talles grandes, corte old school: holgada y larga, calza más grande de lo normal. Llevando 2 mallas te quedan las 2 por $48.500.",
+      precio: 29500, talles: ["M", "L", "XL"],
+      colores: [
+        { id: "naranja", nombre: "Naranja", hex: "#F07A2A", foto: "img/malla-billabong-naranja.jpg" }
+      ] },
+    { id: 56, cat: "billabong", tipo: "mallas", pack: "mallas", nombre: "Malla Billabong Franjas Azul", detalle: "Malla", etiqueta: "DROP 02",
+      desc: "Malla de baño Billabong Franjas Azul, nueva con etiqueta. Talles grandes, corte old school: holgada y larga, calza más grande de lo normal. Llevando 2 mallas te quedan las 2 por $48.500.",
+      precio: 29500, talles: ["M", "L", "XL"],
+      colores: [
+        { id: "azul", nombre: "Azul", hex: "#2447A8", foto: "img/malla-billabong-azul.jpg" }
+      ] },
+    { id: 57, cat: "hurley", tipo: "mallas", pack: "mallas", nombre: "Malla Hurley Degradé Rosa", detalle: "Malla", etiqueta: "DROP 02",
+      desc: "Malla de baño Hurley Degradé Rosa, nueva con etiqueta. Talles grandes, corte old school: holgada y larga, calza más grande de lo normal. Llevando 2 mallas te quedan las 2 por $48.500.",
+      precio: 29500, talles: ["M", "L", "XL"],
+      colores: [
+        { id: "rosa", nombre: "Rosa", hex: "#F0287A", foto: "img/malla-hurley-rosa.jpg" }
+      ] },
+    { id: 58, cat: "quiksilver", tipo: "mallas", pack: "mallas", nombre: "Malla Quiksilver Rayada Roja", detalle: "Malla", etiqueta: "DROP 02",
+      desc: "Malla de baño Quiksilver Rayada Roja, nueva con etiqueta. Talles grandes, corte old school: holgada y larga, calza más grande de lo normal. Llevando 2 mallas te quedan las 2 por $48.500.",
+      precio: 29500, talles: ["M", "L", "XL"],
+      colores: [
+        { id: "rojo-negro", nombre: "Rojo y negro", hex: "#E8321E", foto: "img/malla-quiksilver-roja.jpg" }
+      ] },
     // DROP 01 de POWER UP (2026-11-19, pedido del dueño): diseños propios. Precios (2026-12-11): remera $20.000, short $23.000, conjunto $37.000
     { id: 41, cat: "powerup", caja: "conjunto", nombre: "Conjunto PU Rayos", detalle: "Remera + short", etiqueta: "DROP 01",
       desc: "Conjunto de remera y short, negro o blanco, del DROP 01 de POWER UP. Remera con la \"pu\" de rayos de POWER UP chica en el pecho y grande en toda la espalda; short con la \"pu\" de rayos grande en el costado. Estampa DTF.",
