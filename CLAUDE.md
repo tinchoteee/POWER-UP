@@ -77,3 +77,4 @@ Tienda online de ropa (conjuntos remera + short) del mismo dueño que Nací Rein
   - Un `#p/ID` de un producto nuevo espera al stock antes de volver al inicio.
   - Lo sacado desde el editor sale solo del carrito.
   - `rail.js` no se rompe si se saca una prenda del drop.
+- 2026-12-23: **neceseres Calvin Klein** (pedido del dueño, sus fotos sobre mesa negra con reflejo, solo recortadas a 4:5): ids **100** (logo blanco) y **101** (logo negro). Se usó 100+ para no chocar con productos que el dueño pueda haber cargado desde el editor (59, 60…); el próximo del editor sale 102. $29.500 cada uno, talle único `"U"` (la tienda lo muestra "ÚNICO", lo deja elegido solo y en el carrito dice "Talle único"). Línea nueva `calvinklein`, tipo nuevo `accesorios` ("Accesorios"). Calvin Klein también es marca ajena.
