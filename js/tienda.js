@@ -106,7 +106,7 @@ if (cupon && cupon.hasta && Date.now() > new Date(cupon.hasta).getTime()) { cupo
 const cuenta = extra => aplicarAjustes.conDescuento(carrito.map(i => ({ precio: precioDe(producto(i.id), i.color), cant: i.cant, pack: (producto(i.id) || {}).pack })), DESCUENTO, extra, cupon ? cupon.porcentaje : 0);
 const totalProductos = () => cuenta().total;
 const hayConsultar = () => carrito.some(problemaItem);
-const detalleItem = i => { const p = producto(i.id), c = colorDe(p, i.color); return `${c && (p.colores || []).length > 1 ? c.nombre + " · " : ""}Talle ${i.talle}`; };
+const detalleItem = i => { const p = producto(i.id), c = colorDe(p, i.color); return `${c && (p.colores || []).length > 1 ? c.nombre + " · " : ""}${i.talle === "U" ? "Talle único" : "Talle " + i.talle}`; };
 
 // ¿Se puede cobrar online? Mientras Mercado Pago no esté configurado en Vercel (o la página esté en un hosting sin
 // servidor, como GitHub Pages), el carrito cierra la compra por WhatsApp, como antes.
@@ -353,6 +353,8 @@ function mostrarProducto(id) {
   if (!p) { if (!stockListo) { productoPendiente = true; return; } location.hash = ""; return; }
   if (sel.id !== id) medir("ViewContent", { content_ids: [String(id)], content_name: p.nombre, content_type: "product", value: (rangoDe(p) || {}).min || 0 });
   if (sel.id !== id) Object.assign(sel, { id, color: p.colores && p.colores.length === 1 ? p.colores[0].id : null, talle: null, foto: null });
+  // Talle único (ej. neceser, talle "U"): queda elegido solo
+  if (sel.talle == null && p.talles.length === 1 && talleDisponible(p, sel.color, p.talles[0])) sel.talle = p.talles[0];
   document.title = `${p.nombre} · POWER UP Store`;
   $("#migas").innerHTML = `<a href="#">Inicio</a> / <a href="#cat/${esc(tipoDe(p))}">${esc(nombreTipo(tipoDe(p)))}</a> / ${esc(p.nombre)}`;
   $("#pCat").textContent = [nombreLinea(p.cat), p.detalle].filter(Boolean).join(" · ");
@@ -393,7 +395,7 @@ function pintarProducto() {
   // Talle sin stock: se puede tocar y dice qué pasa (antes quedaba tachado y no respondía).
   // Idea de un reel guardado por el dueño (2026-12-09): "Sin stock en M" + otra opción + "avisame cuando vuelva" por WhatsApp.
   $("#pTalles").innerHTML = p.talles.map(t => { const hay = talleDisponible(p, sel.color, t);
-    return `<button class="size${sel.talle === t ? " is-active" : ""}${hay ? "" : " sin"}" data-t="${esc(t)}" aria-pressed="${sel.talle === t}"${hay ? "" : ` aria-disabled="true" aria-label="Talle ${esc(t)}, sin stock"`}>${esc(t)}</button>`; }).join("");
+    return `<button class="size${sel.talle === t ? " is-active" : ""}${hay ? "" : " sin"}" data-t="${esc(t)}" aria-pressed="${sel.talle === t}"${hay ? "" : ` aria-disabled="true" aria-label="Talle ${esc(t)}, sin stock"`}>${t === "U" ? "ÚNICO" : esc(t)}</button>`; }).join("");
   pintarSinStock(p, cols, colSel);
   // Pocas unidades del talle elegido: se avisa
   const quedan = sel.color && sel.talle ? paresDe(p, sel.color, sel.talle) : null;
@@ -446,7 +448,7 @@ function pintarComprarFijo() {
   if (!ver) return;
   const precio = precioDe(p, sel.color) || (rangoDe(p) || {}).min || 0;
   const faltaColor = (p.colores || []).length > 1 && !sel.color;
-  const txt = faltaColor ? (sel.talle ? "Elegí el color" : "Elegí color y talle") : sel.talle ? `Agregar · talle ${esc(sel.talle)}` : "Elegí tu talle";
+  const txt = faltaColor ? (sel.talle ? "Elegí el color" : "Elegí color y talle") : sel.talle ? (sel.talle === "U" ? "Agregar al carrito" : `Agregar · talle ${esc(sel.talle)}`) : "Elegí tu talle";
   b.innerHTML = `<span>${txt}</span><b>${conTachado(p, precio, pesos(precio))}</b>`;
 }
 if ("IntersectionObserver" in window) new IntersectionObserver(es => { accionesSeVen = es[0].isIntersecting; pintarComprarFijo(); }).observe($("#pAcciones"));
