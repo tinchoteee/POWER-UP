@@ -109,11 +109,11 @@
     { id: 100, cat: "calvinklein", tipo: "accesorios", nombre: "Neceser Calvin Klein Logo Blanco", detalle: "Neceser",
       desc: "Neceser negro símil cuero con el logo CK bordado en blanco. Cierre principal, bolsillo delantero con cierre y manija lateral. Ideal para viaje o el gym.",
       precio: 29500, talles: ["U"],
-      colores: [ { id: "negro", nombre: "Negro (logo blanco)", hex: "#111111", foto: "img/neceser-ck-logo-blanco.jpg" } ] },
+      colores: [ { id: "negro", nombre: "Negro (logo blanco)", hex: "#111111", foto: "img/neceser-ck-logo-blanco.jpg", fotos: ["img/neceser-ck-logo-blanco-logo.jpg", "img/neceser-ck-logo-blanco-cierre.jpg"] } ] },
     { id: 101, cat: "calvinklein", tipo: "accesorios", nombre: "Neceser Calvin Klein Logo Negro", detalle: "Neceser",
       desc: "Neceser todo negro símil cuero con el logo CK bordado en negro. Cierre principal, bolsillo delantero con cierre y manija lateral. Ideal para viaje o el gym.",
       precio: 29500, talles: ["U"],
-      colores: [ { id: "negro", nombre: "Negro (logo negro)", hex: "#111111", foto: "img/neceser-ck-logo-negro.jpg" } ] },
+      colores: [ { id: "negro", nombre: "Negro (logo negro)", hex: "#111111", foto: "img/neceser-ck-logo-negro.jpg", fotos: ["img/neceser-ck-logo-negro-logo.jpg", "img/neceser-ck-logo-negro-cierre.jpg"] } ] },
     // DROP 02 · mallas (2026-12-16, pedido del dueño): $29.500 cada una, 2 por $48.500 (descuento.packs.mallas). Talles M, L y XL, talles grandes old school.
     { id: 50, cat: "tavernity", tipo: "mallas", pack: "mallas", nombre: "Malla Tavernity Gris", detalle: "Malla", etiqueta: "DROP 02",
       desc: "Malla de baño Tavernity Gris, nueva con etiqueta. Talles grandes, corte old school: holgada y larga, calza más grande de lo normal. Llevando 2 mallas te quedan las 2 por $48.500.",
