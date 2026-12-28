@@ -1,0 +1,60 @@
+/* =========================================================
+   AMARILLO (2026-12-28) — pedido del dueño, del reel de @misitioya "Cómo elegir los colores para tu página web":
+   negro + blanco + UN amarillo, usado poco, para que el cliente sepa dónde tocar.
+   Regla: relleno amarillo con letra negra = botón de comprar/avanzar. Sobre fondo claro el amarillo nunca va
+   como color de letra (no se lee): va de fondo o como resaltador. Sobre fondo negro sí puede ser letra.
+   Se carga último. Para cambiar el tono: solo --amarillo y --amarillo-fuerte.
+   ========================================================= */
+:root { --amarillo: #ffc414; --amarillo-fuerte: #ffd34d; --negro: #0e0e0e; }
+
+/* ---------- Dónde tocar: botones principales ---------- */
+.btn--white:not(.btn--wa), .club .btn--black, .btn-look, .card__quick {
+  background: var(--amarillo); color: var(--negro); border-color: var(--amarillo);
+}
+.btn--white:not(.btn--wa)::before, .club .btn--black::before { background: var(--amarillo-fuerte); }
+.btn--white:not(.btn--wa):hover, .club .btn--black:hover { color: var(--negro); }
+/* Sin cobro online el botón principal del carrito es el de WhatsApp */
+#waCarrito.btn--white { background: var(--amarillo); color: var(--negro); border-color: var(--amarillo); }
+#waCarrito.btn--white::before { background: var(--amarillo-fuerte); }
+@media (hover: hover) {
+  .btn--white:not(.btn--wa):hover { box-shadow: none; }
+  .btn-look { transition: transform .15s, background .2s; }
+  .btn-look:hover { background: var(--amarillo-fuerte); }
+}
+@media (max-width: 900px) {
+  .comprar-fijo:not([hidden]) { background: var(--amarillo); color: var(--negro); box-shadow: 0 -10px 30px rgba(0,0,0,.2); }
+}
+
+/* ---------- Carrito: cantidad y avance hacia los beneficios ---------- */
+.cart-count, .bolsa b, .linea .q { background: var(--amarillo); color: var(--negro); }
+.barra > i, .dock__barra > i { background: var(--amarillo); }
+.progreso i { background: var(--amarillo); mix-blend-mode: normal; }
+
+/* ---------- Precios: resaltador ---------- */
+.card__price, .prod-precio, .perchero__precio, .cart__total strong {
+  --marca: linear-gradient(var(--amarillo), var(--amarillo)) 0 88% / 100% .34em no-repeat;
+}
+.card__price, .cart__total strong { background: var(--marca); padding: 0 .12em; }
+.prod-precio, .perchero__precio { background: var(--marca); width: fit-content; padding: 0 .12em; }
+
+/* ---------- Una palabra por título ---------- */
+.looks__hint b { width: fit-content; background: var(--amarillo); color: var(--negro); padding: .06em .14em .04em; margin: .06em 0 0 -.04em; }
+.manifesto .outline { color: var(--amarillo); -webkit-text-stroke: 0; }
+.manifesto .invert:last-of-type, .club__tit .invert {
+  color: var(--negro); background: linear-gradient(var(--amarillo), var(--amarillo)) 0 58% / 100% 1.04em no-repeat;
+}
+
+/* ---------- Detalles sobre negro ---------- */
+.topbar { color: var(--amarillo); }
+.card__tag { color: var(--amarillo); }
+.marquee--white .outline { -webkit-text-stroke-color: var(--amarillo); }
+.section-head::after { background: var(--amarillo); }
+.wa-float { color: var(--amarillo); }
+.intro__barra i { background: var(--amarillo); }
+.footer h4 { color: var(--amarillo); }
+@media (hover: hover) { .footer a:hover, .footer__btn:hover { color: var(--amarillo); } }
+::selection { background: var(--amarillo); color: var(--negro); }
+
+/* ---------- Textos que habían quedado gris clarito sobre el fondo claro (casi no se leían) ---------- */
+.prod-desc, .precio-ahorro, .faq details p, .beneficios, .bienv__txt, .bienv .club__ok p, .prod-benef li { color: #45443f; }
+.aviso-transf { color: #14532d; }
