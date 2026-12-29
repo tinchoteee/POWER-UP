@@ -330,6 +330,18 @@ $("#filters").addEventListener("click", e => {
 const sel = { id: null, color: null, talle: null, foto: null };
 
 // Cartel cuando tocan un talle sin stock: dice qué pasa, ofrece el mismo talle en otro color y "avisame por WhatsApp"
+// Tabla de talles de las mallas (productos.js → guiaMallas): resalta el talle elegido, o los que tiene esta malla
+function pintarGuia(p) {
+  const filas = CATALOGO.guiaMallas || [], tiene = p.talles.map(String);
+  const va = p.tipo === "mallas" && filas.some(f => tiene.includes(String(f[0])));
+  $("#pGuia").hidden = !va;
+  if (!va) return;
+  $("#pGuiaFilas").innerHTML = filas.map(([t, cintura, largo]) => {
+    const marca = sel.talle ? String(sel.talle) === String(t) : tiene.includes(String(t));
+    return `<tr${marca ? ' class="es-tu-talle"' : ""}><th scope="row">${esc(t)}</th><td>${esc(cintura)} cm</td><td>${esc(largo)} cm</td></tr>`;
+  }).join("");
+}
+
 function pintarSinStock(p, cols, colSel) {
   const box = $("#pSinStock"); if (!box) return;
   const st = sel.sinStock && sel.sinStock.id === p.id ? sel.sinStock.t : null;
@@ -399,6 +411,7 @@ function pintarProducto() {
   $("#pTalles").innerHTML = p.talles.map(t => { const hay = talleDisponible(p, sel.color, t);
     return `<button class="size${sel.talle === t ? " is-active" : ""}${hay ? "" : " sin"}" data-t="${esc(t)}" aria-pressed="${sel.talle === t}"${hay ? "" : ` aria-disabled="true" aria-label="Talle ${esc(t)}, sin stock"`}>${t === "U" ? "ÚNICO" : esc(t)}</button>`; }).join("");
   pintarSinStock(p, cols, colSel);
+  pintarGuia(p);
   // Pocas unidades del talle elegido: se avisa
   const quedan = sel.color && sel.talle ? paresDe(p, sel.color, sel.talle) : null;
   $("#pQuedan").textContent = quedan > 0 && quedan <= 3 ? (quedan === 1 ? "¡Queda la última unidad de este talle!" : `¡Quedan solo ${quedan} unidades de este talle!`) : "";
