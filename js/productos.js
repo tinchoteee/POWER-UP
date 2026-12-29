@@ -152,7 +152,7 @@
       ] },
     { id: 52, cat: "billabong", tipo: "mallas", pack: "mallas", nombre: "Malla Billabong Metallica Gris", detalle: "Malla", etiqueta: "DROP 02",
       desc: "Malla de baño Billabong Metallica Gris, nueva con etiqueta. Talles grandes, corte old school: holgada y larga, calza más grande de lo normal.",
-      precio: 24500, talles: ["M", "L", "XL"],
+      precio: 24500, talles: ["32"],
       colores: [
         { id: "gris", nombre: "Gris", hex: "#55525A", foto: "img/malla-billabong-metallica-gris.jpg", fotos: ["img/malla-billabong-metallica-gris-2.jpg"] }
       ] },
@@ -164,19 +164,19 @@
       ] },
     { id: 54, cat: "billabong", tipo: "mallas", pack: "mallas", nombre: "Malla Billabong Rasta", detalle: "Malla", etiqueta: "DROP 02",
       desc: "Malla de baño Billabong Rasta, nueva con etiqueta. Talles grandes, corte old school: holgada y larga, calza más grande de lo normal.",
-      precio: 24500, talles: ["M", "L", "XL"],
+      precio: 24500, talles: ["38"],
       colores: [
         { id: "rasta", nombre: "Rasta", hex: "#D93A2B", foto: "img/malla-billabong-rasta.jpg" }
       ] },
     { id: 55, cat: "billabong", tipo: "mallas", pack: "mallas", nombre: "Malla Billabong Naranja", detalle: "Malla", etiqueta: "DROP 02",
       desc: "Malla de baño Billabong Naranja, nueva con etiqueta. Talles grandes, corte old school: holgada y larga, calza más grande de lo normal.",
-      precio: 24500, talles: ["M", "L", "XL"],
+      precio: 24500, talles: ["30"],
       colores: [
         { id: "naranja", nombre: "Naranja", hex: "#F07A2A", foto: "img/malla-billabong-naranja.jpg" }
       ] },
     { id: 56, cat: "billabong", tipo: "mallas", pack: "mallas", nombre: "Malla Billabong Franjas Azul", detalle: "Malla", etiqueta: "DROP 02",
       desc: "Malla de baño Billabong Franjas Azul, nueva con etiqueta. Talles grandes, corte old school: holgada y larga, calza más grande de lo normal.",
-      precio: 24500, talles: ["M", "L", "XL"],
+      precio: 24500, talles: ["32"],
       colores: [
         { id: "azul", nombre: "Azul", hex: "#2447A8", foto: "img/malla-billabong-azul.jpg" }
       ] },
