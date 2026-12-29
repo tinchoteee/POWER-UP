@@ -33,6 +33,7 @@ window.COMBO = (function () {
     const modelos = (parte, k) => `<div class="combo__modelos">${opciones(parte).map(x => `<button type="button" data-k="${esc(x.k)}" aria-pressed="${x.k === k}" aria-label="${esc(x.p.nombre)}${x.p.colores.length > 1 ? " " + esc(x.c.nombre) : ""}">${img(x.c.foto, "", "chica")}</button>`).join("")}</div>`;
     const bloque = (parte, o) => {
       if (talle[parte] && !(o.p.talles.includes(talle[parte]) && talleDisponible(o.p, o.c.id, talle[parte]))) talle[parte] = null;
+      if (!talle[parte] && o.p.talles.length === 1) talle[parte] = o.p.talles[0];   // un solo talle: queda elegido
       return `<div class="combo__parte" data-parte="${parte}">
         <p class="combo__lbl"><b>${NOMBRE[parte]}</b> ${esc(o.p.nombre)}${o.p.colores.length > 1 ? " · " + esc(o.c.nombre) : ""}</p>
         ${opciones(parte).length > 1 ? modelos(parte, o.k) : ""}
