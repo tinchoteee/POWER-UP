@@ -412,7 +412,7 @@ const HEX = { negro: "#111111", blanco: "#F4F4F4", gris: "#8A8A8A", rojo: "#C628
   beige: "#D8C3A5", crema: "#EFE6D2", marron: "#5A3A26", camel: "#B07A4E", jean: "#4A6E9A", plateado: "#C9CCD1", dorado: "#C9A45C" };
 const sinAcento = t => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const hexDe = nombre => { const n = sinAcento(nombre); const k = Object.keys(HEX).find(x => n.split(/\s+/).includes(x)) || Object.keys(HEX).find(x => n.includes(x)); return k ? HEX[k] : "#111111"; };
-const TIPOS = [["conjunto", "Conjunto remera + short"], ["remera", "Remera"], ["short", "Short"], ["malla", "Malla"], ["conjunto-buzo", "Conjunto buzo + pantalón"], ["buzo", "Buzo"], ["pantalon", "Pantalón"], ["otro", "Otra cosa"]];
+const TIPOS = [["conjunto", "Conjunto remera + short"], ["remera", "Remera"], ["short", "Short"], ["malla", "Malla"], ["chanclas", "Chanclas"], ["conjunto-buzo", "Conjunto buzo + pantalón"], ["buzo", "Buzo"], ["pantalon", "Pantalón"], ["otro", "Otra cosa"]];
 const numero = v => parseInt(String(v || "").replace(/\D/g, ""), 10) || 0;
 
 let form = null;   // { modo: "producto" | "color" | "foto", id, cid, colores: [{ nombre, hex, fotos: [{ archivo, modo, vista }], pares: {} }], ... }

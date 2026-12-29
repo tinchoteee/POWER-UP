@@ -33,6 +33,7 @@
   <link rel="stylesheet" href="css/luz.css" />
   <link rel="stylesheet" href="css/rail.css" />
   <link rel="stylesheet" href="css/amarillo.css" />
+  <link rel="stylesheet" href="css/combo.css" />
   <script>try{if(sessionStorage.getItem("pu-intro")||location.hash.length>1||location.search)document.documentElement.classList.add("sin-intro");sessionStorage.setItem("pu-intro","1")}catch(e){}</script>
   <!-- Vercel Web Analytics: visitas y páginas vistas (se activa en Vercel → Analytics). No usa cookies. -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -115,6 +116,9 @@
         <b id="bolsaCant">0</b>
       </button>
 
+
+      <!-- COMBO DE VERANO: malla + chanclas (productos.js → descuento.packs.verano; lo arma tienda.js) -->
+      <section class="combo" id="combo" aria-label="Combo de verano" hidden></section>
 
       <!-- TIENDA -->
       <section class="shop" id="tienda">
@@ -240,6 +244,7 @@
           <div class="prod-precio" id="pPrecio"></div>
           <p class="precio-ahorro" id="pAhorro" hidden></p>
           <p class="precio-transf precio-pack" id="pPack" hidden></p>
+          <p class="precio-transf precio-combo" id="pCombo" hidden></p>
           <p class="precio-transf" id="pTransf" hidden></p>
           <p class="llega" id="pLlega" hidden></p>
           <ul class="prod-benef" id="pBenef"></ul>
@@ -406,6 +411,7 @@
     <div class="cart__items" id="cartItems"></div>
     <div class="cart__foot" id="cartFoot" hidden>
       <div class="barra-gratis" id="barraGratis"></div>
+      <p class="pista-combo" id="pistaCombo" hidden></p>
       <div class="cart__fila" id="filaPack" hidden></div>
       <div class="cart__fila" id="filaDescuento" hidden></div>
       <div class="cart__fila" id="filaCupon" hidden></div>
@@ -465,6 +471,7 @@
   <script src="js/productos.js"></script>
   <script src="js/ajustes.js"></script>
   <script src="js/tienda.js"></script>
+  <script src="js/combo.js"></script>
   <script src="js/fx.js"></script>
   <script src="js/rail.js"></script>
 </body>
