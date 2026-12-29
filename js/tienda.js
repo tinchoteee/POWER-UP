@@ -421,10 +421,11 @@ function pintarProducto() {
   }
   $("#pAhorro").hidden = !ahorros.length;
   $("#pAhorro").innerHTML = ahorros.join("<br>");
-  // Promo "llevá 2" (productos.js → descuento.packs): se avisa en la página del producto
-  const pk = p.pack && ((CATALOGO.descuento || {}).packs || {})[p.pack];
+  // Promo "llevá 2 mallas" (productos.js → descuento.packs.mallas): se avisa en la página del producto
+  const pkm = ((CATALOGO.descuento || {}).packs || {}).mallas;
+  const pk = p.pack === "mallas" && pkm && pkm.ahorro > 0 ? pkm : null;
   $("#pPack").hidden = !pk;
-  if (pk) $("#pPack").innerHTML = `🔥 <b>Llevá ${pk.cant} por ${pesos(pk.precio)}</b> ${esc(pk.texto || "")}`;
+  if (pk) $("#pPack").innerHTML = `🔥 <b>Llevá ${esc(pk.nombre)} y ahorrás ${pesos(pk.ahorro)}</b>`;
   if (window.COMBO) COMBO.enProducto(p);
   $("#pTransf").hidden = !(transf && transf.porcentaje && base > 0);
   if (!$("#pTransf").hidden) $("#pTransf").innerHTML = `${colSel || !rangoDe(p) || rangoDe(p).min === rangoDe(p).max ? "" : "Desde "}<b>${pesos(Math.round(base * (100 - transf.porcentaje) / 100))}</b> con transferencia (${transf.porcentaje}% OFF)`;

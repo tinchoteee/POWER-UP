@@ -480,7 +480,7 @@ function pintarForm() {
       <label class="f-campo">Nombre<input class="in" id="fNombre" value="${esc(f.nombre)}" placeholder="Ej: Conjunto PU Rayos" maxlength="120"></label>
       <div class="f-fila"><label class="f-campo" style="flex:1">Qué es<select class="in" id="fTipo">${TIPOS.map(([v, n]) => `<option value="${v}"${v === f.tipo ? " selected" : ""}>${n}</option>`).join("")}</select></label>
         <label class="f-campo" style="flex:1">Marca / línea<select class="in" id="fCat">${lineas.map(([v, n]) => `<option value="${v}"${v === f.cat ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label></div>
-      ${f.tipo === "malla" && pack ? `<label class="f-check"><input type="checkbox" id="fPack"${f.pack ? " checked" : ""}> Entra en la promo ${esc(pack.nombre)} por ${pesos(pack.precio)}</label>` : ""}
+      ${f.tipo === "malla" && pack ? `<label class="f-check"><input type="checkbox" id="fPack"${f.pack ? " checked" : ""}> Entra en la promo de 2 mallas y en los combos de verano</label>` : ""}
       <label class="f-campo">Descripción <small>(opcional: tela, estampa, cómo calza…)</small><textarea class="in" id="fDesc" rows="2" maxlength="1000" placeholder="Ej: Remera de algodón peinado, estampa DTF adelante y atrás. Calce oversize.">${esc(f.desc)}</textarea></label>
       <div class="f-fila"><label class="f-campo">Precio $<input class="in" id="fPrecio" inputmode="numeric" value="${f.precio || ""}" placeholder="20000"></label>
         <label class="f-campo">Etiqueta <small>(opcional)</small><input class="in" id="fEtiqueta" value="${esc(f.etiqueta)}" placeholder="Ej: DROP 03" maxlength="24"></label></div>

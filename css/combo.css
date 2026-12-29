@@ -32,3 +32,8 @@
 .precio-combo .link { white-space: nowrap; }
 .pista-combo { font-size: 14px; line-height: 1.4; padding: 10px 12px; margin-bottom: 12px; border-radius: 10px; background: color-mix(in srgb, var(--amarillo) 28%, transparent); }
 @media (max-width: 900px) { .combo { grid-template-columns: minmax(0, 1fr); } }
+/* Con neceser: la malla grande a la izquierda y las otras dos apiladas */
+.combo__fotos--3 { grid-template-columns: 2.04fr 1fr; }
+.combo__fotos--3 a:first-child { grid-row: span 2; }
+.combo__fotos--3 a:first-child img { height: 100%; }
+.combo__lbl .link { color: #fff; margin-left: 6px; }
