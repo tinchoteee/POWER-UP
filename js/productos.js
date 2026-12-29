@@ -28,6 +28,9 @@
       verano: { nombre: "combo de verano", partes: ["mallas", "chanclas"], ahorro: 6500 },
       veranoNeceser: { nombre: "combo de verano con neceser", partes: ["mallas", "chanclas", "neceser"], ahorro: 12000 }
     } },
+  // Tabla de talles de las mallas (dato del dueño, 2026-12-29). Medidas en cm con la malla apoyada: [talle, cintura de lado a lado, largo].
+  // Se muestra en las mallas que tengan algún talle de esta lista (las de talle M, L, XL no la muestran).
+  guiaMallas: [[30, 38, 52], [32, 40, 54], [34, 42, 55], [36, 44, 56], [38, 46, 56], [40, 48, 56]],
   // Descuento extra por pagar con transferencia bancaria (sobre los productos, después del de monto). 0 = sin transferencia.
   // Los datos de la cuenta (alias, CBU, titular) se cargan en Vercel: TRANSFERENCIA_ALIAS, TRANSFERENCIA_CBU, TRANSFERENCIA_TITULAR.
   transferencia: { porcentaje: 10 },
