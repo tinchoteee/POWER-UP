@@ -77,6 +77,7 @@
     powerup: "POWER UP",
     verano: "Verano",
     calvinklein: "Calvin Klein",
+    ph: "PH",
     billabong: "Billabong", hurley: "Hurley", quiksilver: "Quiksilver", tavernity: "Tavernity",
     jordan: "Jordan",
     trapstar: "Trapstar",
@@ -125,6 +126,14 @@
       desc: "Chanclas negras de goma, livianas, con relieve de ondas en la faja y en la base. Unisex. Para la pileta, la playa o todos los días.",
       precio: 22000, talles: ["35", "36", "37", "38", "39", "40", "41", "42", "43", "44"],
       colores: [{ id: "negro", nombre: "Negro", hex: "#1A1A1A", foto: "img/chanclas-ondas-negras.jpg", fotos: ["img/chanclas-ondas-negras-2.jpg"] }] },
+    // Mallas PH (2026-12-29, pedido del dueño). Fotos: sus fotos con las arrugas sacadas con IA (Canva); originales en img/originales/.
+    { id: 121, cat: "ph", tipo: "mallas", pack: "mallas", nombre: "Malla PH", detalle: "Malla", etiqueta: "NUEVO",
+      desc: "Malla lisa, azul marino o negra, con las letras PH bordadas en blanco. Cintura elastizada con cordón negro y ojalillos de metal. Entra en la promo de 2 mallas y en el combo de verano con chanclas.",
+      precio: 29500, talles: ["M", "L", "XL"],
+      colores: [
+        { id: "azul", nombre: "Azul marino", hex: "#26366B", foto: "img/malla-ph-azul.jpg" },
+        { id: "negro", nombre: "Negro", hex: "#151515", foto: "img/malla-ph-negra.jpg" }
+      ] },
     // DROP 02 · mallas (2026-12-16, pedido del dueño): $29.500 cada una, 2 por $48.500 (descuento.packs.mallas). Talles M, L y XL, talles grandes old school.
     { id: 50, cat: "tavernity", tipo: "mallas", pack: "mallas", nombre: "Malla Tavernity Gris", detalle: "Malla", etiqueta: "DROP 02",
       desc: "Malla de baño Tavernity Gris, nueva con etiqueta. Talles grandes, corte old school: holgada y larga, calza más grande de lo normal. Llevando 2 mallas te quedan las 2 por $48.500.",
