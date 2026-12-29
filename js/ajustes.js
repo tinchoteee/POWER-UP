@@ -93,7 +93,15 @@
   // cupon: porcentaje del código de bienvenida (se aplica al final, también solo a los productos).
   // Promos de "llevá N y pagás $X" (cfg.packs, ej. 2 mallas por $48.500): cada línea trae pack = nombre de la promo.
   // Se arman grupos de N unidades con las más caras; lo que sobra va a su precio. Se aplica primero, antes que todo.
+  // Combos (pk.partes, ej. una malla + unas chanclas por $45.000): un producto de cada parte. Una misma malla no cuenta dos veces:
+  // se prueba cuántos combos armar y cuántos grupos de N con lo que queda, y se aplica lo que más le ahorra al cliente.
   aplicarAjustes.conPacks = function (lineas, packs) {
+    for (const [k, pk] of Object.entries(packs || {})) {
+      if (!Array.isArray(pk.partes)) continue;
+      const { [k]: _, ...otros } = packs;
+      const simple = aplicarAjustes.conPacks(lineas, otros), mejor = mejorCombo(lineas, pk, otros);
+      return mejor && mejor.descuento > simple.descuento ? mejor : simple;
+    }
     const base = lineas.map(l => l.precio), usados = [];
     let descuento = 0;
     for (const [k, pk] of Object.entries(packs || {})) {
@@ -113,6 +121,34 @@
     }
     return { base, descuento: Math.round(descuento * 100) / 100, usados };
   };
+  function mejorCombo(lineas, pk, otros) {
+    const suma = l => l.reduce((a, x) => a + x, 0);
+    const partes = pk.partes.map(k => ({ k, idx: lineas.map((l, i) => i).filter(i => lineas[i].pack === k && lineas[i].precio > 0) }));
+    for (const p of partes) p.unidades = p.idx.flatMap(i => Array(Math.max(0, lineas[i].cant | 0)).fill(lineas[i].precio)).sort((a, b) => b - a);
+    const tope = Math.min(...partes.map(p => p.unidades.length));
+    let mejor = null;
+    if (!(Number(pk.precio) > 0)) return null;
+    for (let g = 1; g <= tope; g++) {
+      const ahorroCombo = suma(partes.map(p => suma(p.unidades.slice(0, g)))) - g * pk.precio;
+      if (ahorroCombo <= 0) continue;
+      const usados = [{ nombre: pk.nombre, grupos: g, descuento: ahorroCombo }];
+      for (const p of partes) {
+        const o = otros[p.k], resto = p.unidades.slice(g), n = o ? Number(o.cant) || 0 : 0;
+        const grupos = n > 1 ? Math.floor(resto.length / n) : 0;
+        const ahorro = grupos && o.precio > 0 ? suma(resto.slice(0, grupos * n)) - grupos * o.precio : 0;
+        if (ahorro > 0) usados.push({ nombre: o.nombre || p.k, grupos, descuento: ahorro });
+      }
+      const total = suma(usados.map(u => u.descuento));
+      if (!mejor || total > mejor.total) mejor = { total, usados };
+    }
+    if (!mejor) return null;
+    // El ahorro se reparte en proporción entre todas las líneas del combo (Mercado Pago cobra por unidad)
+    const base = lineas.map(l => l.precio), idx = partes.flatMap(p => p.idx);
+    const antes = suma(partes.map(p => suma(p.unidades))), f = (antes - mejor.total) / antes;
+    for (const i of idx) base[i] = Math.round(lineas[i].precio * f * 100) / 100;
+    const descuento = Math.round(suma(idx.map(i => (lineas[i].precio - base[i]) * lineas[i].cant)) * 100) / 100;
+    return { base, descuento, usados: mejor.usados };
+  }
   aplicarAjustes.conDescuento = function (lineas, cfg, extra, cupon) {
     const subtotal = lineas.reduce((a, l) => a + l.precio * l.cant, 0);
     const pk = aplicarAjustes.conPacks(lineas, cfg && cfg.packs);

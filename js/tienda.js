@@ -180,6 +180,7 @@ function pintarCarrito() {
   $("#cartTotal").textContent = sinPrecio ? (sub ? pesos(cta.total) + " + a consultar" : "A consultar") : pesos(cta.total);
   $("#filaPack").hidden = !cta.descuentoPack;
   if (cta.descuentoPack) $("#filaPack").innerHTML = `<span>Promo ${esc(cta.packs.map(x => x.nombre).join(" + "))}</span><span>−${pesos(cta.descuentoPack)}</span>`;
+  if (window.COMBO) COMBO.enCarrito(cta);
   $("#filaDescuento").hidden = !cta.porcentaje;
   if (cta.porcentaje) $("#filaDescuento").innerHTML = `<span>Descuento ${cta.porcentaje}% OFF</span><span>−${pesos(cta.descuento)}</span>`;
   $("#filaCupon").hidden = !cta.porcentajeCupon;
@@ -317,6 +318,7 @@ function pintarCatalogo() {
   const orden = p => tipos.indexOf(tipoDe(p)) * 100 + lineas.indexOf(p.cat);
   $("#productGrid").innerHTML = PRODUCTOS.filter(p => catActual === "todos" || tipoDe(p) === catActual)
     .sort((a, b) => a.agotado - b.agotado || orden(a) - orden(b)).map(tarjeta).join("");
+  if (window.COMBO) COMBO.pintar();
   animarEntrada($("#vista-inicio"));
 }
 $("#filters").addEventListener("click", e => {
@@ -423,6 +425,7 @@ function pintarProducto() {
   const pk = p.pack && ((CATALOGO.descuento || {}).packs || {})[p.pack];
   $("#pPack").hidden = !pk;
   if (pk) $("#pPack").innerHTML = `🔥 <b>Llevá ${pk.cant} por ${pesos(pk.precio)}</b> ${esc(pk.texto || "")}`;
+  if (window.COMBO) COMBO.enProducto(p);
   $("#pTransf").hidden = !(transf && transf.porcentaje && base > 0);
   if (!$("#pTransf").hidden) $("#pTransf").innerHTML = `${colSel || !rangoDe(p) || rangoDe(p).min === rangoDe(p).max ? "" : "Desde "}<b>${pesos(Math.round(base * (100 - transf.porcentaje) / 100))}</b> con transferencia (${transf.porcentaje}% OFF)`;
 

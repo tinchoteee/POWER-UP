@@ -21,7 +21,10 @@
   // (No se aplica al envío.) desde: 0 = sin descuento.
   descuento: { desde: 120000, porcentaje: 10,
     // Promos "llevá N y pagás $X" (los productos con pack: "mallas" entran en esa promo). Se aplica antes que los otros descuentos.
-    packs: { mallas: { nombre: "2 mallas", cant: 2, precio: 48500, texto: "(te ahorrás $10.500)" } } },   // pedido del dueño 2026-10-31
+    packs: { mallas: { nombre: "2 mallas", cant: 2, precio: 48500, texto: "(te ahorrás $10.500)" },
+      // Combo (2026-12-29, pedido del dueño): un producto de cada parte (pack: "mallas" + pack: "chanclas") por este precio.
+      // precio: 0 = combo apagado. Si al cliente le conviene más el 2 x mallas, se aplica lo más barato para él.
+      verano: { nombre: "combo de verano", partes: ["mallas", "chanclas"], precio: 45000 } } },   // pedido del dueño 2026-10-31
   // Descuento extra por pagar con transferencia bancaria (sobre los productos, después del de monto). 0 = sin transferencia.
   // Los datos de la cuenta (alias, CBU, titular) se cargan en Vercel: TRANSFERENCIA_ALIAS, TRANSFERENCIA_CBU, TRANSFERENCIA_TITULAR.
   transferencia: { porcentaje: 10 },
@@ -58,6 +61,7 @@
     cajas: {
       "conjunto": { peso: 500, alto: 8, ancho: 25, largo: 30 },
       "buzo":     { peso: 1100, alto: 12, ancho: 30, largo: 35 },  // buzo + pantalón (a confirmar con el dueño)
+      "chanclas": { peso: 800, alto: 13, ancho: 24, largo: 35 },   // caja de calzado, igual que en Nací Reina
       "zapatillas": { peso: 1300, alto: 13, ancho: 22, largo: 33 }   // caja de zapatillas (a confirmar con el dueño)
     },
     // Solo se usa mientras Zipnova no esté configurado: costo fijo por zona.
@@ -71,6 +75,7 @@
   // Solo se muestran las que tienen al menos un producto.
   lineas: {
     powerup: "POWER UP",
+    verano: "Verano",
     calvinklein: "Calvin Klein",
     billabong: "Billabong", hurley: "Hurley", quiksilver: "Quiksilver", tavernity: "Tavernity",
     jordan: "Jordan",
@@ -87,6 +92,7 @@
   // Un producto puede forzarlo con  tipo: "remeras".
   tipos: {
     mallas: "Mallas",
+    chanclas: "Chanclas",
     conjuntos: "Conjuntos",
     remeras: "Remeras",
     shorts: "Shorts",
@@ -114,6 +120,11 @@
       desc: "Neceser todo negro símil cuero con el logo CK bordado en negro. Cierre principal, bolsillo delantero con cierre y manija lateral. Ideal para viaje o el gym.",
       precio: 29500, talles: ["U"],
       colores: [ { id: "negro", nombre: "Negro (logo negro)", hex: "#111111", foto: "img/neceser-ck-logo-negro.jpg", fotos: ["img/neceser-ck-logo-negro-logo.jpg", "img/neceser-ck-logo-negro-cierre.jpg"] } ] },
+    // Chanclas (2026-12-29, pedido del dueño). Entran en el combo de verano con cualquier malla (descuento.packs.verano).
+    { id: 120, cat: "verano", tipo: "chanclas", caja: "chanclas", pack: "chanclas", nombre: "Chanclas Ondas Negras", detalle: "Chanclas", etiqueta: "VERANO",
+      desc: "Chanclas negras de goma, livianas, con relieve de ondas en la faja y en la base. Unisex. Para la pileta, la playa o todos los días.",
+      precio: 22000, talles: ["35", "36", "37", "38", "39", "40", "41", "42", "43", "44"],
+      colores: [{ id: "negro", nombre: "Negro", hex: "#1A1A1A", foto: "img/chanclas-ondas-negras.jpg", fotos: ["img/chanclas-ondas-negras-2.jpg"] }] },
     // DROP 02 · mallas (2026-12-16, pedido del dueño): $29.500 cada una, 2 por $48.500 (descuento.packs.mallas). Talles M, L y XL, talles grandes old school.
     { id: 50, cat: "tavernity", tipo: "mallas", pack: "mallas", nombre: "Malla Tavernity Gris", detalle: "Malla", etiqueta: "DROP 02",
       desc: "Malla de baño Tavernity Gris, nueva con etiqueta. Talles grandes, corte old school: holgada y larga, calza más grande de lo normal. Llevando 2 mallas te quedan las 2 por $48.500.",
