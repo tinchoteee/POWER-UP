@@ -19,19 +19,24 @@ async function cargarExtra(forzar) {
   if (!forzar && extraCache && Date.now() < extraHasta) return extraCache;
   if (!db.hayDB()) return usarExtra(null);
   try { return usarExtra(await db.leer("powerup:extra", null)); }
-  catch (e) { console.error("No se pudieron leer los productos nuevos", e.message); return extraCache || usarExtra(null); }
+  catch (e) { console.error("No se pudieron leer los productos nuevos", e.message); if (forzar) throw e; return extraCache || usarExtra(null); }
 }
 
-
-// Precios y agotados del editor + las unidades que hay de cada talle
-async function leerAjustes() {
-  let ajustes = {}, pares = {};
-  try { ajustes = await db.leer("powerup:ajustes", {}) || {}; }
-  catch (e) { console.error("No se pudieron leer los ajustes", e.message); }
-  try { pares = await db.leerPares(); }
-  catch (e) { console.error("No se pudieron leer las unidades", e.message); }
-  const extra = await cargarExtra(true);
-  return { ...ajustes, pares, extra };
+// Precios y agotados del editor + las unidades que hay de cada talle. Son 2 comandos (Upstash gratis tiene un límite por mes).
+// Si la base no responde: con { estricto: true } (editor) da error, para no mostrar ni guardar datos vacíos;
+// si no, devuelve lo último que se leyó, o { fallo: true } si nunca se pudo leer.
+let ultimo = null;
+async function leerAjustes({ estricto } = {}) {
+  if (!db.hayDB()) return { pares: {}, extra: usarExtra(null) };
+  try {
+    const [[ajustes, extra], pares] = await Promise.all([db.leerVarias(["powerup:ajustes", "powerup:extra"]), db.leerPares()]);
+    ultimo = { ...(ajustes || {}), pares, extra: usarExtra(extra) };
+    return ultimo;
+  } catch (e) {
+    console.error("No se pudieron leer los ajustes", e.message);
+    if (estricto) throw e;
+    return ultimo || { pares: {}, extra: extraCache || usarExtra(null), fallo: true };
+  }
 }
 
 async function productosActuales() {

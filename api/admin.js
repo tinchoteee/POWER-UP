@@ -209,7 +209,7 @@ module.exports = async function handler(req, res) {
 
     if (req.method === "GET") {
       return res.status(200).json({
-        ajustes: await leerAjustes(),
+        ajustes: await leerAjustes({ estricto: true }),
         pedidos: await db.listarPedidos(),
         config: {
           baseDeDatos: db.hayDB(),
@@ -220,7 +220,7 @@ module.exports = async function handler(req, res) {
           emails: Boolean(process.env.RESEND_API_KEY && process.env.AVISOS_EMAIL),
           transferencia: Boolean(process.env.TRANSFERENCIA_ALIAS || process.env.TRANSFERENCIA_CBU),
           emailsClientes: Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM),
-          campana: { activa: Boolean((CATALOGO.campana || {}).activa), ultima: await db.leer("powerup:campana:ultima") }
+          campana: { activa: Boolean((CATALOGO.campana || {}).activa), ultima: await db.leer("powerup:campana:ultima").catch(() => null) }
         },
         suscriptores: (await listarSuscriptores()).map(x => ({ email: x.email, fecha: x.fecha, codigo: x.codigo }))
       });
@@ -263,11 +263,11 @@ module.exports = async function handler(req, res) {
     if (body.accion === "foto") return res.status(200).json({ foto: await guardarFoto(body.imagen) });
     if (body.accion === "nuevo-producto") {
       const producto = await nuevoProducto(body);
-      return res.status(200).json({ ok: true, producto, ajustes: await leerAjustes() });
+      return res.status(200).json({ ok: true, producto, ajustes: await leerAjustes({ estricto: true }) });
     }
     if (body.accion === "nuevo-color") {
       const color = await nuevoColor(body);
-      return res.status(200).json({ ok: true, color, ajustes: await leerAjustes() });
+      return res.status(200).json({ ok: true, color, ajustes: await leerAjustes({ estricto: true }) });
     }
     // Volver a intentar crear el envío en Zipnova de un pedido pagado que falló (muestra el motivo real si vuelve a fallar)
     if (body.accion === "reintentar-envio") {
@@ -364,6 +364,8 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: "Acción desconocida." });
   } catch (e) {
     if (!e.status) console.error("Error en el editor", e);
-    return res.status(e.status || 500).json({ error: e.status ? e.message : "Algo salió mal. Probá de nuevo." });
+    return res.status(e.status || 500).json({ error: e.status ? e.message : e.cupo
+      ? "La base de datos llegó al límite gratis de este mes. Se destraba sola el día 1, o en el momento si cargás una tarjeta en Upstash."
+      : "Algo salió mal. Probá de nuevo." });
   }
 };
