@@ -214,8 +214,8 @@
       desc: "Short negro o blanco del DROP 01 de POWER UP, con la \"pu\" de rayos grande en el costado. Estampa DTF. También viene en conjunto con la remera.",
       precio: 23000, talles: ["S", "M", "L", "XL", "XXL"],
       colores: [
-        { id: "negro", nombre: "Negro", hex: "#111111", foto: "img/pu-short-rayos-negro-frente.jpg", fotos: ["img/pu-short-rayos-negro-espalda.jpg"] },
-        { id: "blanco", nombre: "Blanco", hex: "#F4F4F4", foto: "img/pu-short-rayos-blanco-frente.jpg", fotos: ["img/pu-short-rayos-blanco-espalda.jpg"] }
+        { id: "negro", nombre: "Negro", hex: "#111111", foto: "img/pu-short-rayos-negro-frente.jpg" },
+        { id: "blanco", nombre: "Blanco", hex: "#F4F4F4", foto: "img/pu-short-rayos-blanco-frente.jpg" }
       ] },
     { id: 44, cat: "powerup", caja: "conjunto", nombre: "Conjunto PU Monograma", detalle: "Remera + short", etiqueta: "DROP 01",
       desc: "Conjunto de remera y short, negro o blanco, del DROP 01 de POWER UP. Remera con la \"pu\" de rayos repetida por toda la prenda; short con la \"pu\" de rayos repetida por toda la prenda. Estampa DTF.",
@@ -256,8 +256,8 @@
       desc: "Short negro o blanco del DROP 01 de POWER UP, con el \"PU. STORE\" chiquito abajo, al costado. Estampa DTF. También viene en conjunto con la remera.",
       precio: 23000, talles: ["S", "M", "L", "XL", "XXL"],
       colores: [
-        { id: "negro", nombre: "Negro", hex: "#111111", foto: "img/pu-short-clothing-negro-frente.jpg", fotos: ["img/pu-short-clothing-negro-espalda.jpg"] },
-        { id: "blanco", nombre: "Blanco", hex: "#F4F4F4", foto: "img/pu-short-clothing-blanco-frente.jpg", fotos: ["img/pu-short-clothing-blanco-espalda.jpg"] }
+        { id: "negro", nombre: "Negro", hex: "#111111", foto: "img/pu-short-clothing-negro-frente.jpg" },
+        { id: "blanco", nombre: "Blanco", hex: "#F4F4F4", foto: "img/pu-short-clothing-blanco-frente.jpg" }
       ] },
     { id: 1, cat: "jordan", caja: "conjunto", nombre: "Conjunto Jordan", detalle: "Remera + short", drop: true, etiqueta: "NUEVO",
       desc: "Remera con logo Jumpman estampado y short de básquet negro con paneles laterales blancos.",
