@@ -180,6 +180,7 @@ function pintarCarrito() {
   $("#cartTotal").textContent = sinPrecio ? (sub ? pesos(cta.total) + " + a consultar" : "A consultar") : pesos(cta.total);
   $("#filaPack").hidden = !cta.descuentoPack;
   if (cta.descuentoPack) $("#filaPack").innerHTML = `<span>Promo ${esc(cta.packs.map(x => x.nombre).join(" + "))}</span><span>−${pesos(cta.descuentoPack)}</span>`;
+  if (window.COMBO) COMBO.enCarrito(cta);
   $("#filaDescuento").hidden = !cta.porcentaje;
   if (cta.porcentaje) $("#filaDescuento").innerHTML = `<span>Descuento ${cta.porcentaje}% OFF</span><span>−${pesos(cta.descuento)}</span>`;
   $("#filaCupon").hidden = !cta.porcentajeCupon;
@@ -317,6 +318,7 @@ function pintarCatalogo() {
   const orden = p => tipos.indexOf(tipoDe(p)) * 100 + lineas.indexOf(p.cat);
   $("#productGrid").innerHTML = PRODUCTOS.filter(p => catActual === "todos" || tipoDe(p) === catActual)
     .sort((a, b) => a.agotado - b.agotado || orden(a) - orden(b)).map(tarjeta).join("");
+  if (window.COMBO) COMBO.pintar();
   animarEntrada($("#vista-inicio"));
 }
 $("#filters").addEventListener("click", e => {
@@ -328,6 +330,18 @@ $("#filters").addEventListener("click", e => {
 const sel = { id: null, color: null, talle: null, foto: null };
 
 // Cartel cuando tocan un talle sin stock: dice qué pasa, ofrece el mismo talle en otro color y "avisame por WhatsApp"
+// Tabla de talles de las mallas (productos.js → guiaMallas): resalta el talle elegido, o los que tiene esta malla
+function pintarGuia(p) {
+  const filas = CATALOGO.guiaMallas || [], tiene = p.talles.map(String);
+  const va = p.tipo === "mallas" && filas.some(f => tiene.includes(String(f[0])));
+  $("#pGuia").hidden = !va;
+  if (!va) return;
+  $("#pGuiaFilas").innerHTML = filas.map(([t, cintura, largo]) => {
+    const marca = sel.talle ? String(sel.talle) === String(t) : tiene.includes(String(t));
+    return `<tr${marca ? ' class="es-tu-talle"' : ""}><th scope="row">${esc(t)}</th><td>${esc(cintura)} cm</td><td>${esc(largo)} cm</td></tr>`;
+  }).join("");
+}
+
 function pintarSinStock(p, cols, colSel) {
   const box = $("#pSinStock"); if (!box) return;
   const st = sel.sinStock && sel.sinStock.id === p.id ? sel.sinStock.t : null;
@@ -397,6 +411,7 @@ function pintarProducto() {
   $("#pTalles").innerHTML = p.talles.map(t => { const hay = talleDisponible(p, sel.color, t);
     return `<button class="size${sel.talle === t ? " is-active" : ""}${hay ? "" : " sin"}" data-t="${esc(t)}" aria-pressed="${sel.talle === t}"${hay ? "" : ` aria-disabled="true" aria-label="Talle ${esc(t)}, sin stock"`}>${t === "U" ? "ÚNICO" : esc(t)}</button>`; }).join("");
   pintarSinStock(p, cols, colSel);
+  pintarGuia(p);
   // Pocas unidades del talle elegido: se avisa
   const quedan = sel.color && sel.talle ? paresDe(p, sel.color, sel.talle) : null;
   $("#pQuedan").textContent = quedan > 0 && quedan <= 3 ? (quedan === 1 ? "¡Queda la última unidad de este talle!" : `¡Quedan solo ${quedan} unidades de este talle!`) : "";
@@ -419,10 +434,12 @@ function pintarProducto() {
   }
   $("#pAhorro").hidden = !ahorros.length;
   $("#pAhorro").innerHTML = ahorros.join("<br>");
-  // Promo "llevá 2" (productos.js → descuento.packs): se avisa en la página del producto
-  const pk = p.pack && ((CATALOGO.descuento || {}).packs || {})[p.pack];
+  // Promo "llevá 2 mallas" (productos.js → descuento.packs.mallas): se avisa en la página del producto
+  const pkm = ((CATALOGO.descuento || {}).packs || {}).mallas;
+  const pk = p.pack === "mallas" && pkm && pkm.ahorro > 0 ? pkm : null;
   $("#pPack").hidden = !pk;
-  if (pk) $("#pPack").innerHTML = `🔥 <b>Llevá ${pk.cant} por ${pesos(pk.precio)}</b> ${esc(pk.texto || "")}`;
+  if (pk) $("#pPack").innerHTML = `🔥 <b>Llevá ${esc(pk.nombre)} y ahorrás ${pesos(pk.ahorro)}</b>`;
+  if (window.COMBO) COMBO.enProducto(p);
   $("#pTransf").hidden = !(transf && transf.porcentaje && base > 0);
   if (!$("#pTransf").hidden) $("#pTransf").innerHTML = `${colSel || !rangoDe(p) || rangoDe(p).min === rangoDe(p).max ? "" : "Desde "}<b>${pesos(Math.round(base * (100 - transf.porcentaje) / 100))}</b> con transferencia (${transf.porcentaje}% OFF)`;
 

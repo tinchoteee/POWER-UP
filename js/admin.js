@@ -436,7 +436,7 @@ const HEX = { negro: "#111111", blanco: "#F4F4F4", gris: "#8A8A8A", rojo: "#C628
   beige: "#D8C3A5", crema: "#EFE6D2", marron: "#5A3A26", camel: "#B07A4E", jean: "#4A6E9A", plateado: "#C9CCD1", dorado: "#C9A45C" };
 const sinAcento = t => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const hexDe = nombre => { const n = sinAcento(nombre); const k = Object.keys(HEX).find(x => n.split(/\s+/).includes(x)) || Object.keys(HEX).find(x => n.includes(x)); return k ? HEX[k] : "#111111"; };
-const TIPOS = [["conjunto", "Conjunto remera + short"], ["remera", "Remera"], ["short", "Short"], ["malla", "Malla"], ["conjunto-buzo", "Conjunto buzo + pantalón"], ["buzo", "Buzo"], ["pantalon", "Pantalón"], ["otro", "Otra cosa"]];
+const TIPOS = [["conjunto", "Conjunto remera + short"], ["remera", "Remera"], ["short", "Short"], ["malla", "Malla"], ["chanclas", "Chanclas"], ["conjunto-buzo", "Conjunto buzo + pantalón"], ["buzo", "Buzo"], ["pantalon", "Pantalón"], ["otro", "Otra cosa"]];
 const numero = v => parseInt(String(v || "").replace(/\D/g, ""), 10) || 0;
 
 let form = null;   // { modo: "producto" | "color" | "foto", id, cid, colores: [{ nombre, hex, fotos: [{ archivo, modo, vista }], pares: {} }], ... }
@@ -504,7 +504,7 @@ function pintarForm() {
       <label class="f-campo">Nombre<input class="in" id="fNombre" value="${esc(f.nombre)}" placeholder="Ej: Conjunto PU Rayos" maxlength="120"></label>
       <div class="f-fila"><label class="f-campo" style="flex:1">Qué es<select class="in" id="fTipo">${TIPOS.map(([v, n]) => `<option value="${v}"${v === f.tipo ? " selected" : ""}>${n}</option>`).join("")}</select></label>
         <label class="f-campo" style="flex:1">Marca / línea<select class="in" id="fCat">${lineas.map(([v, n]) => `<option value="${v}"${v === f.cat ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label></div>
-      ${f.tipo === "malla" && pack ? `<label class="f-check"><input type="checkbox" id="fPack"${f.pack ? " checked" : ""}> Entra en la promo ${esc(pack.nombre)} por ${pesos(pack.precio)}</label>` : ""}
+      ${f.tipo === "malla" && pack ? `<label class="f-check"><input type="checkbox" id="fPack"${f.pack ? " checked" : ""}> Entra en la promo de 2 mallas y en los combos de verano</label>` : ""}
       <label class="f-campo">Descripción <small>(opcional: tela, estampa, cómo calza…)</small><textarea class="in" id="fDesc" rows="2" maxlength="1000" placeholder="Ej: Remera de algodón peinado, estampa DTF adelante y atrás. Calce oversize.">${esc(f.desc)}</textarea></label>
       <div class="f-fila"><label class="f-campo">Precio $<input class="in" id="fPrecio" inputmode="numeric" value="${f.precio || ""}" placeholder="20000"></label>
         <label class="f-campo">Etiqueta <small>(opcional)</small><input class="in" id="fEtiqueta" value="${esc(f.etiqueta)}" placeholder="Ej: DROP 03" maxlength="24"></label></div>
