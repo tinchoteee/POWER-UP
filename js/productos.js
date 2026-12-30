@@ -217,27 +217,6 @@
         { id: "negro", nombre: "Negro", hex: "#111111", foto: "img/pu-short-rayos-negro-frente.jpg" },
         { id: "blanco", nombre: "Blanco", hex: "#F4F4F4", foto: "img/pu-short-rayos-blanco-frente.jpg" }
       ] },
-    { id: 44, cat: "powerup", caja: "conjunto", nombre: "Conjunto PU Monograma", detalle: "Remera + short", etiqueta: "DROP 01",
-      desc: "Conjunto de remera y short, negro o blanco, del DROP 01 de POWER UP. Remera con la \"pu\" de rayos repetida por toda la prenda; short con la \"pu\" de rayos repetida por toda la prenda. Estampa DTF.",
-      precio: 37000, talles: ["S", "M", "L", "XL", "XXL"],
-      colores: [
-        { id: "negro", nombre: "Negro", hex: "#111111", foto: "img/pu-conjunto-monograma-negro-frente.jpg" },
-        { id: "blanco", nombre: "Blanco", hex: "#F4F4F4", foto: "img/pu-conjunto-monograma-blanco-frente.jpg" }
-      ] },
-    { id: 45, cat: "powerup", caja: "conjunto", nombre: "Remera PU Monograma", detalle: "Remera", etiqueta: "DROP 01",
-      desc: "Remera negra o blanca del DROP 01 de POWER UP, con la \"pu\" de rayos repetida por toda la prenda. Estampa DTF. También viene en conjunto con el short.",
-      precio: 20000, talles: ["S", "M", "L", "XL", "XXL"],
-      colores: [
-        { id: "negro", nombre: "Negro", hex: "#111111", foto: "img/pu-remera-monograma-negro-frente.jpg" },
-        { id: "blanco", nombre: "Blanco", hex: "#F4F4F4", foto: "img/pu-remera-monograma-blanco-frente.jpg" }
-      ] },
-    { id: 46, cat: "powerup", caja: "conjunto", nombre: "Short PU Monograma", detalle: "Short", etiqueta: "DROP 01",
-      desc: "Short negro o blanco del DROP 01 de POWER UP, con la \"pu\" de rayos repetida por toda la prenda. Estampa DTF. También viene en conjunto con la remera.",
-      precio: 23000, talles: ["S", "M", "L", "XL", "XXL"],
-      colores: [
-        { id: "negro", nombre: "Negro", hex: "#111111", foto: "img/pu-short-monograma-negro-frente.jpg" },
-        { id: "blanco", nombre: "Blanco", hex: "#F4F4F4", foto: "img/pu-short-monograma-blanco-frente.jpg" }
-      ] },
     { id: 47, cat: "powerup", caja: "conjunto", nombre: "Conjunto Clothing Co.", detalle: "Remera + short", etiqueta: "DROP 01",
       desc: "Conjunto de remera y short, negro o blanco, del DROP 01 de POWER UP. Remera con el diseño POWER UP Clothing Co. EST. 2026 en la espalda y el \"PU. STORE\" chiquito en el pecho; short con el \"PU. STORE\" chiquito abajo, al costado. Estampa DTF.",
       precio: 37000, talles: ["S", "M", "L", "XL", "XXL"],

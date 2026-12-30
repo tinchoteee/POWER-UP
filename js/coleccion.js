@@ -7,8 +7,6 @@
   const SLIDES = [
     { id: 41, dis: "rayos", color: "negro", nombre: "PU RAYOS", fondo: "#dedcd5" },
     { id: 41, dis: "rayos", color: "blanco", nombre: "PU RAYOS", fondo: "#a9a8a2" },
-    { id: 44, dis: "monograma", color: "negro", nombre: "PU MONOGRAMA", fondo: "#e6e4dc" },
-    { id: 44, dis: "monograma", color: "blanco", nombre: "PU MONOGRAMA", fondo: "#b5b3ac" },
     { id: 47, dis: "clothing", color: "negro", nombre: "CLOTHING CO.", fondo: "#d8d6cf" },
     { id: 47, dis: "clothing", color: "blanco", nombre: "CLOTHING CO.", fondo: "#9f9e98" },
   ].filter(s => !window.CATALOGO || (CATALOGO.productos || []).some(p => p.id === s.id && !p.oculto));

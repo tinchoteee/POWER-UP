@@ -12,7 +12,6 @@
 
   const DIS = {
     rayos:     { nombre: "PU Rayos",     conjunto: 41, remera: 42, short: 43, quien: "LO LLEVA ÉL" },
-    monograma: { nombre: "PU Monograma", conjunto: 44, remera: 45, short: 46, quien: "LO LLEVA ÉL" },
     clothing:  { nombre: "Clothing Co.", conjunto: 47, remera: 48, short: 49, quien: "LO LLEVA ÉL" },
   };
   const existe = id => { const p = producto(id); return p && !p.oculto; };
@@ -83,7 +82,7 @@
         <p class="eti">TU TALLE</p>
         <div class="talles">${chips(talleLook, ids)}</div>
         <button class="btn-look" data-id="${D.conjunto}">SUMAR EL LOOK · ${plata(precio(D.conjunto, color))}</button>
-        <button class="volver" id="lookCerrar">← VER LOS TRES</button>
+        <button class="volver" id="lookCerrar">← VER TODOS LOS LOOKS</button>
       </div>`;
   }
   function elegir(d) {
