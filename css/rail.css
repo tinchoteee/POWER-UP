@@ -76,7 +76,7 @@
 .perchero__barra { position: absolute; left: calc(-1 * var(--gutter)); right: calc(-1 * var(--gutter)); top: 18px; height: 5px; background: linear-gradient(#d4d2cd, #8f8d88); box-shadow: 0 3px 4px rgba(0,0,0,.12); z-index: 0; }
 .perchero__fila { position: relative; z-index: 1; display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 0 0 16px; margin: 0 calc(-1 * var(--gutter)); padding-left: var(--gutter); padding-right: var(--gutter); transition: opacity .4s; }
 .perchero__fila::-webkit-scrollbar { display: none; }
-.perchita { position: relative; flex: 0 0 clamp(120px, 34vw, 190px); scroll-snap-align: start; padding-top: 14px; display: flex; justify-content: center; transition: opacity .4s, transform .5s var(--ease); }
+.perchita { position: relative; flex: 0 0 clamp(120px, 34vw, 190px); scroll-snap-align: start; padding-top: 14px; display: flex; justify-content: center; align-items: flex-start; transition: opacity .4s, transform .5s var(--ease); }
 .perchita img { width: 100%; height: auto; transform-origin: 50% 0; animation: hamaca 5s ease-in-out infinite; animation-delay: calc(var(--i) * -.7s); filter: drop-shadow(0 12px 8px rgba(0,0,0,.14)); }
 .perchita--short img { width: 100%; }
 .perchita .percha { width: 52%; }
