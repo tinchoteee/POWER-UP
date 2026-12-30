@@ -239,11 +239,11 @@
         { id: "blanco", nombre: "Blanco", hex: "#F4F4F4", foto: "img/pu-short-clothing-blanco-frente.jpg" }
       ] },
     // 2026-12-30 (pedido del dueño): de los conjuntos de remera + short quedan solo los que él eligió; el resto lleva oculto: true (para volver a mostrar uno, borrar esa marca).
-    // Conjunto con el Short Jordan Jumpman de logo chiquito (id 23) y la Remera Jordan Jumpman (id 25) (2026-12-30, pedido del dueño).
-    { id: 122, cat: "jordan", caja: "conjunto", nombre: "Conjunto Jordan Jumpman", detalle: "Remera + short", etiqueta: "NUEVO",
-      desc: "Conjunto negro de remera y short. Remera con el Jumpman blanco al frente y short de algodón con el Jumpman chiquito bordado en blanco, cintura elastizada y bolsillos.",
+    // Conjunto con el Short Jordan Jumpman de logo chiquito (id 23) y remera con el logo chiquito en el pecho (no es la id 25, que lo lleva grande) (2026-12-30, pedido del dueño).
+    { id: 122, cat: "jordan", caja: "conjunto", nombre: "Conjunto Jordan Jumpman Logo Chico", detalle: "Remera + short", etiqueta: "NUEVO",
+      desc: "Conjunto negro de remera y short. Remera con el Jumpman chiquito en blanco en el pecho, a la izquierda, y short de algodón con el mismo logo chiquito abajo, cintura elastizada y bolsillos.",
       precio: 20000, talles: ["S", "M", "L"],
-      colores: [{ id: "negro", nombre: "Negro", hex: "#111111", foto: "img/conjunto-jordan-jumpman-chico-negro.jpg" }] },
+      colores: [{ id: "negro", nombre: "Negro", hex: "#111111", foto: "img/conjunto-jordan-logo-chico-negro.jpg" }] },
     { id: 1, oculto: true, cat: "jordan", caja: "conjunto", nombre: "Conjunto Jordan", detalle: "Remera + short", drop: true, etiqueta: "NUEVO",
       desc: "Remera con logo Jumpman estampado y short de básquet negro con paneles laterales blancos.",
       precio: 20000, antes: 29999, talles: ["S", "M", "L", "XL"],
