@@ -284,21 +284,44 @@ $("#listaProd").addEventListener("keydown", e => {
   const inp = e.target.closest("[data-talle-nuevo]"); if (!inp || e.key !== "Enter") return;
   e.preventDefault(); inp.blur();
 });
+// Un talle vuelve a estar a la venta: se saca de "sin talle" y, si el color o el modelo estaban marcados
+// como agotados, se desmarcan (si entraron unidades, se quieren vender). Toca la ficha sin redibujarla.
+function reponerTalle(id, cid, t) {
+  const a = aj(id), c = ajColor(id, cid);
+  if (c.sinTalle) c.sinTalle = c.sinTalle.map(String).filter(x => x !== t);
+  const f = document.querySelector(`.ficha[data-id="${id}"]`);
+  if (c.agotado) {
+    c.agotado = false;
+    const box = f && f.querySelector(`.color-box[data-cid="${CSS.escape(cid)}"]`);
+    if (box) { box.classList.remove("off"); box.querySelector("[data-color-agotado]").checked = false; }
+  }
+  if (a.agotado) {
+    a.agotado = false;
+    if (f) { f.classList.remove("off"); f.querySelector("[data-agotado]").checked = false; }
+  }
+}
 $("#listaProd").addEventListener("click", e => {
   const chip = e.target.closest(".chip"); if (!chip) return;
   const id = +chip.closest(".ficha").dataset.id, cid = chip.closest(".color-box").dataset.cid, t = chip.dataset.talle;
-  // Si ese talle lleva la cuenta de unidades: con unidades, un toque lo pasa a 0 (agotado);
-  // en 0, se escribe en el cuadradito cuántas entraron
   const kp = clavePar(id, cid, t);
+  const c = ajColor(id, cid);
+  // También cuenta como agotado si está marcado "Color agotado" o "Modelo agotado"
+  const marcadoSin = (c.sinTalle || []).map(String).includes(t) || Boolean(c.agotado || aj(id).agotado);
+  // Talle que lleva la cuenta de unidades:
+  //  · a la venta (con unidades) → un toque lo pasa a 0 (agotado)
+  //  · agotado (en 0 o marcado sin stock) → un toque lo vuelve a poner a la venta con 1 unidad
+  //    (o con las que ya tenía) y queda listo el cuadradito para cambiar el número
   if (pares[kp] != null) {
-    if (pares[kp] > 0) { pares[kp] = 0; repintarFicha(id); }
-    else { chip.nextElementSibling.focus(); chip.nextElementSibling.select(); }
+    if (pares[kp] > 0 && !marcadoSin) { pares[kp] = 0; repintarFicha(id); return; }
+    reponerTalle(id, cid, t);
+    if (!(pares[kp] > 0)) pares[kp] = 1;
+    repintarFicha(id);
+    const inp = document.querySelector(`.ficha[data-id="${id}"] .color-box[data-cid="${CSS.escape(cid)}"] [data-pares="${CSS.escape(t)}"]`);
+    if (inp) { inp.focus({ preventScroll: true }); inp.select(); }
     return;
   }
-  const c = ajColor(id, cid);
   const sin = new Set((c.sinTalle || []).map(String));
-  sin.has(t) ? sin.delete(t) : sin.add(t);
-  c.sinTalle = [...sin];
+  if (marcadoSin) reponerTalle(id, cid, t); else { sin.add(t); c.sinTalle = [...sin]; }
   repintarFicha(id);
 });
 // Unidades por talle: se actualiza mientras escribe, sin redibujar (para poder pasar de un cuadradito al otro)
@@ -309,6 +332,7 @@ $("#listaProd").addEventListener("input", e => {
   if (inp.value !== v) inp.value = v;
   const k = clavePar(id, cid, t);
   if (v === "") delete pares[k]; else pares[k] = parseInt(v, 10);
+  if (pares[k] > 0) reponerTalle(id, cid, t);   // entraron unidades: ese talle vuelve a la venta
   const sin = ((((ajustes.productos[id] || {}).colores || {})[cid] || {}).sinTalle || []).map(String);
   const hay = !sin.includes(t) && !(pares[k] != null && pares[k] <= 0);
   const chip = inp.previousElementSibling;
@@ -793,4 +817,4 @@ $("#novPrueba").addEventListener("click", () => mandarNovedad(true));
 $("#formNovedad").addEventListener("submit", e => { e.preventDefault(); mandarNovedad(false); });
 
 // Si ya había entrado en esta pestaña, entra directo
-if (permiso) cargar().catch(() => salir());
+if (permiso) cargar().catch(err => { salir(); $("#errorLogin").textContent = err.message; });

@@ -4,9 +4,12 @@ const { leerAjustes } = require("./_catalogo.js");
 module.exports = async function handler(req, res) {
   const q = req.query || {};
   if (q.op === "foto") return foto(String(q.k || ""), res);        // /f/<código>.jpg (ver vercel.json)
+  const ajustes = await leerAjustes();
+  // Sin base de datos no se manda un stock vacío (volverían a verse agotados y sacados): la página usa el último que tenía
+  if (ajustes.fallo) { res.setHeader("Cache-Control", "no-store"); return res.status(503).json({ error: "Stock no disponible" }); }
   // Se guarda 15 segundos en la red de Vercel: los cambios del editor se ven casi al instante
   res.setHeader("Cache-Control", "public, s-maxage=15, stale-while-revalidate=60");
-  return res.status(200).json(await leerAjustes());
+  return res.status(200).json(ajustes);
 };
 
 // Fotos subidas desde el editor: se guardan en la base de datos y se sirven desde acá.
