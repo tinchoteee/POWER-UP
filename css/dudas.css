@@ -1,0 +1,42 @@
+/* "Resolvé tus dudas acá" (página de producto) y buscador + "mi talle" (tienda). Ver js/dudas.js y tienda.js (2026-12-30) */
+.info-prod .dudas { padding: 10px 0 0; }
+.dudas { display: grid; gap: 14px; scroll-margin-top: 90px; min-width: 0; }
+.dudas h2 { font-family: var(--display); font-weight: 400; font-size: clamp(32px, 3.4vw, 46px); line-height: 1; text-transform: uppercase; }
+.dudas__fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.dudas .in, .buscador .in { border-radius: 14px; background-color: #fafaf7; border-color: rgba(14,14,14,.3); }
+.dudas .in:focus-visible, .buscador .in:focus-visible { border-color: var(--negro); box-shadow: 0 0 0 3px var(--amarillo); }
+.dudas .in::placeholder, .buscador .in::placeholder { color: #6d6c67; opacity: 1; }
+.dudas__res:empty { display: none; }
+.dudas__res { background: var(--negro); color: #fff; border-radius: 16px; padding: 16px 18px; line-height: 1.55; }
+.dudas__res > b { color: var(--amarillo); font-size: 17px; }
+.dudas__res .link { color: #fff; }
+.dudas__lista { border-top: 1.5px solid var(--negro); }
+.dudas__lista details { border-bottom: 1px solid rgba(14,14,14,.22); }
+.dudas__lista summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 52px; padding: 8px 0; font-weight: 700; font-size: 16px; }
+.dudas__lista summary::-webkit-details-marker { display: none; }
+.dudas__lista summary::after { content: "+"; flex: none; font-size: 24px; font-weight: 400; line-height: 1; }
+.dudas__lista details[open] summary::after { content: "\2212"; }
+.dudas__lista summary:focus-visible, .ir-dudas:focus-visible, .buscador button:focus-visible, .lupa:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; border-radius: 8px; }
+.dudas__lista p { padding: 0 28px 18px 0; color: #45443f; line-height: 1.6; }
+.dudas__lista p b { color: var(--tinta); }
+.dudas button.link, .ir-dudas { font: inherit; text-align: left; }
+.ir-dudas { justify-self: start; min-height: 32px; font-size: 15px; font-weight: 600; }
+
+/* Tienda: buscador y talle */
+.buscador { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 260px); gap: 10px; margin-bottom: 8px; }
+.buscador label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; min-width: 0; }
+.hallados { min-height: 24px; margin-bottom: 14px; font-size: 14px; color: #45443f; }
+.hallados:empty { display: none; }
+.filter small { font-size: inherit; font-weight: 500; opacity: .7; letter-spacing: 0; margin-left: 4px; }
+.card__talles { margin-top: 6px; font-size: 13px; line-height: 1.35; color: #45443f; }
+.card__talles b { color: var(--tinta); font-weight: 700; }
+.nada { grid-column: 1 / -1; padding: 36px 0; display: grid; gap: 14px; justify-items: start; line-height: 1.5; }
+.nada b { font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.05; }
+.lupa { display: flex; padding: 4px; margin: -4px; }
+@media (max-width: 600px) {
+  .buscador { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; }
+  .buscador .in { padding-inline: 12px; }
+  .buscador select.in { padding-right: 28px; }
+  .dudas__fila { grid-template-columns: minmax(0, 1fr); }
+  .header__actions { gap: 12px; }
+}

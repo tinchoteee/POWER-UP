@@ -34,6 +34,7 @@
   <link rel="stylesheet" href="css/rail.css" />
   <link rel="stylesheet" href="css/amarillo.css" />
   <link rel="stylesheet" href="css/combo.css" />
+  <link rel="stylesheet" href="css/dudas.css" />
   <script>try{if(sessionStorage.getItem("pu-intro")||location.hash.length>1||location.search)document.documentElement.classList.add("sin-intro");sessionStorage.setItem("pu-intro","1")}catch(e){}</script>
   <!-- Vercel Web Analytics: visitas y páginas vistas (se activa en Vercel → Analytics). No usa cookies. -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -67,6 +68,9 @@
     </nav>
     <a href="#" class="logo" aria-label="POWER UP, inicio"><img class="logo__pu" src="img/logo-pu-negro.webp" width="112" height="168" alt="" decoding="async" fetchpriority="high"></a>
     <div class="header__actions">
+      <button class="lupa" id="irABuscar" aria-label="Buscar productos">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+      </button>
       <button class="cart-btn" id="cartOpen" aria-label="Ver carrito">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
         <span class="cart-count" id="cartCount">0</span>
@@ -127,7 +131,12 @@
           <h2>TIENDA</h2>
           <p>Tocá un producto para ver fotos, colores, talles y calcular el envío.</p>
         </div>
+        <div class="buscador" role="search">
+          <label for="buscar">¿Qué buscás?<input class="in" id="buscar" type="search" maxlength="60" placeholder="Ej: remera negra" autocomplete="off" enterkeyhint="search"></label>
+          <label for="fTalle">¿Qué talle usás?<select class="in" id="fTalle"></select></label>
+        </div>
         <div class="filters" id="filters" role="group" aria-label="Filtrar por tipo de prenda"></div>
+        <p class="hallados" id="hallados" aria-live="polite"></p>
         <div class="grid" id="productGrid"></div>
       </section>
 
@@ -207,15 +216,18 @@
         </div>
         <div class="faq__list">
           <details class="reveal" id="envios"><summary>¿Cuánto cuesta el envío y cuánto tarda?</summary>
-            <p>Depende de tu código postal: lo podés calcular en la página de cada producto o al finalizar la compra. Enviamos por correo a todo el país, a tu casa o a la sucursal que elijas. Despachamos dentro de las 48 horas hábiles de acreditado el pago y el correo tarda entre 2 y 7 días hábiles según la zona. <span data-gratis></span></p></details>
+            <p>Depende de tu código postal: lo podés calcular en la página de cada producto o al finalizar la compra. Enviamos por correo a todo el país, a tu casa o a la sucursal que elijas. Despachamos dentro de las 48 horas hábiles de acreditado el pago y en total suele tardar entre <span data-dias>5 y 10</span> días hábiles según la zona. El plazo y el precio para tu código postal los ves antes de pagar. <span data-gratis></span></p></details>
+          <details class="reveal" id="comprar"><summary>¿Cómo compro?</summary>
+            <p>Entrás al producto, elegís color y talle y lo agregás al carrito. Después tocás “Iniciar compra”, completás tus datos, elegís envío o retiro y pagás. No hace falta crear una cuenta ni escribirnos.</p></details>
           <details class="reveal" data-local hidden><summary>¿Puedo retirar sin pagar envío?</summary>
             <p>Sí, sin costo. Elegí “<span data-local-nombre></span>” al finalizar la compra y te avisamos por WhatsApp cuando esté listo para retirar en <span data-local-dir></span>.</p></details>
           <details class="reveal"><summary>¿Cómo sigo mi envío?</summary>
             <p>Cuando despachamos tu pedido te llega por email el número de seguimiento del correo. También te avisamos por WhatsApp.</p></details>
           <details class="reveal" id="pagos"><summary>¿Qué medios de pago aceptan?</summary>
             <p>Pagás con Mercado Pago: tarjeta de crédito, débito, dinero en cuenta y otros medios que ofrece Mercado Pago. Las cuotas disponibles las ves al momento de pagar. <span data-transf-faq></span></p></details>
-          <details class="reveal"><summary>¿Cómo sé mi talle?</summary>
-            <p>Nuestras prendas son de calce oversize. Si dudás entre dos talles, <a class="link" data-wa="¡Hola POWER UP! Quiero consultar por las medidas de los talles." href="#" target="_blank" rel="noopener">escribinos por WhatsApp</a> y te pasamos las medidas exactas de cada prenda.</p></details>
+          <details class="reveal" id="talles"><summary>¿Cómo encuentro mi talle?</summary>
+            <p>En la <a class="link" href="#tienda">tienda</a> elegí tu talle en “¿Qué talle usás?” y te mostramos solo lo que hay en ese talle. Debajo de cada producto también ves los talles disponibles.</p>
+            <p>Nuestras prendas son de calce oversize, y las mallas con talle en número tienen su tabla de medidas en la página del producto. Si dudás entre dos talles, <a class="link" data-wa="¡Hola POWER UP! Quiero consultar por las medidas de los talles." href="#" target="_blank" rel="noopener">escribinos por WhatsApp</a> y te pasamos las medidas exactas de cada prenda.</p></details>
           <details class="reveal" id="privacidad"><summary>¿Qué hacen con mis datos?</summary>
             <p>Usamos tu nombre, teléfono, email, DNI y dirección solo para preparar tu pedido, cobrarlo y enviarlo. Para eso los compartimos únicamente con Mercado Pago (el cobro) y con el correo que lleva el paquete. No los vendemos ni los pasamos a nadie más. Los datos de tu tarjeta los carga Mercado Pago: nunca llegan a nosotros.</p>
             <p>Si te sumás al POWER UP Club, guardamos tu email para mandarte tu código de descuento y novedades de la tienda. Cada email trae un link para darte de baja cuando quieras.</p>
@@ -278,6 +290,7 @@
           </div>
           <p class="aviso-error" id="pFalta" aria-live="polite"></p>
           <div class="acciones" id="pAcciones"></div>
+          <button type="button" class="link ir-dudas" id="irADudas">¿Dudas con el talle, el envío o el pago? Están respondidas acá</button>
           <div class="caja calc">
             <b>Calculá el envío</b>
             <form class="fila" id="calcForm">
@@ -292,6 +305,15 @@
             <li id="pPagoTxt">Pagá con tarjeta, débito o Mercado Pago.</li>
             <li data-local hidden>Retiro gratis en <span data-local-dir></span>.</li>
           </ul>
+          <section class="dudas" id="pDudas" aria-labelledby="pDudasTit">
+            <h2 id="pDudasTit">Resolvé tus dudas acá</h2>
+            <form class="dudas__fila" id="pDudaForm" role="search">
+              <input class="in" id="pDudaIn" maxlength="120" placeholder="Escribí tu duda: ¿hay talle M?" aria-label="Escribí tu duda" autocomplete="off" enterkeyhint="search">
+              <button class="btn btn--ghost btn--sm">Ver respuesta</button>
+            </form>
+            <div class="dudas__res" id="pDudaRes" aria-live="polite"></div>
+            <div class="dudas__lista" id="pDudasLista"></div>
+          </section>
         </div>
       </div>
       <section class="relacionados" id="relacionados" hidden>
@@ -406,7 +428,7 @@
       </div>
       <div>
         <h4>Ayuda</h4>
-        <a href="#envios">Envíos</a><a href="#pagos">Pagos</a><a href="#privacidad">Privacidad</a>
+        <a href="#comprar">Cómo comprar</a><a href="#talles">Talles</a><a href="#envios">Envíos</a><a href="#pagos">Pagos</a><a href="#privacidad">Privacidad</a>
         <a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener">Defensa del consumidor</a>
       </div>
       <div>
@@ -489,6 +511,7 @@
   <script src="js/ajustes.js"></script>
   <script src="js/tienda.js"></script>
   <script src="js/combo.js"></script>
+  <script src="js/dudas.js"></script>
   <script src="js/fx.js"></script>
   <script src="js/rail.js"></script>
 </body>

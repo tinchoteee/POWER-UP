@@ -72,9 +72,10 @@
     },
     // Solo se usa mientras Zipnova no esté configurado: costo fijo por zona.
     zonasDeRespaldo: { "CABA": 5000, "Buenos Aires": 6500, "resto": 9500 },
+    // 2026-12-30: 5 a 10 (antes 3 a 7): el correo cotiza 5-6 a CABA/GBA y 7-12 a Córdoba, Rosario y Mendoza.
     // Días hábiles estimados hasta que llega (para "Si comprás hoy, te llega entre el … y el …" en la página
     // de producto). Estimado de Claude (2026-12-09), despacho en sucursal + correo: ajustarlo si tarda otra cosa.
-    diasEstimados: { min: 3, max: 7 }
+    diasEstimados: { min: 5, max: 10 }
   },
 
   // Líneas / marcas: el orden de acá es el orden de los filtros y categorías.
