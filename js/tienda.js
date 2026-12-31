@@ -281,6 +281,46 @@ $("#iniciarCompra").addEventListener("click", e => { if (hayConsultar()) { e.pre
 
 // ---------- Inicio y catálogo ----------
 let catActual = "todos";
+// Buscador y "¿Qué talle usás?" (2026-12-30). talle = "clase:talle", porque el 38 de malla no es el 38 de calzado
+const filtro = { q: "", talle: "" };
+const sinTildes = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const claseTalle = p => ["zapatillas", "chanclas"].includes(tipoDe(p)) ? "calzado" : /^\d/.test(p.talles[0] || "") ? "malla" : p.talles[0] === "U" ? "" : "ropa";
+const ORDEN_TALLE = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
+const ordenarTalles = l => [...l].sort((a, b) => ORDEN_TALLE.indexOf(a) - ORDEN_TALLE.indexOf(b) || a - b);
+const tallesLibres = p => p.agotado ? [] : p.talles.filter(t => talleDisponible(p, null, t));
+// Otras palabras con las que la gente busca cada tipo de prenda
+const SINONIMOS = { mallas: "short de bano traje pileta playa", chanclas: "ojotas sandalias calzado", zapatillas: "zapas calzado", conjuntos: "equipo",
+  remeras: "camiseta", shorts: "bermuda", buzos: "hoodie canguro abrigo", pantalones: "jogging jogger", accesorios: "bolso" };
+const RELLENO = ["talle", "talles", "de", "del", "la", "el", "los", "las", "en", "con", "para", "un", "una", "color", "hay", "tenes", "tienen", "busco", "quiero"];
+// Raíz de la palabra: "negras" y "negro" buscan lo mismo
+const raiz = w => { w = w.replace(/s$/, ""); return w.length > 4 ? w.replace(/[aeo]$/, "") : w; };
+const empieza = (texto, w) => sinTildes(texto).split(/[^a-z0-9]+/).some(x => x.startsWith(w));
+function pasaFiltro(p) {
+  if (filtro.talle) {
+    const [clase, t] = filtro.talle.split(":");
+    if (claseTalle(p) !== clase || !tallesLibres(p).includes(t)) return false;
+  }
+  const texto = [p.nombre, p.detalle, nombreLinea(p.cat), nombreTipo(tipoDe(p)), SINONIMOS[tipoDe(p)], ...(p.colores || []).map(c => c.nombre)].join(" ");
+  return palabrasBuscadas().every(w => p.talles.some(t => t.toLowerCase() === w) ? tallesLibres(p).some(t => t.toLowerCase() === w) : empieza(texto, raiz(w)));
+}
+const palabrasBuscadas = () => sinTildes(filtro.q).split(/[^a-z0-9]+/).filter(w => w && !RELLENO.includes(w));
+function pintarTalles() {
+  const grupos = { ropa: new Set(), malla: new Set(), calzado: new Set() };
+  PRODUCTOS.forEach(p => { const g = grupos[claseTalle(p)]; if (g) tallesLibres(p).forEach(t => g.add(t)); });
+  const nombres = { ropa: "Ropa", malla: "Mallas (en número)", calzado: "Zapatillas y chanclas" };
+  if (filtro.talle && !grupos[filtro.talle.split(":")[0]].has(filtro.talle.split(":")[1])) filtro.talle = "";
+  $("#fTalle").innerHTML = `<option value="">Todos</option>` + Object.keys(grupos).filter(k => grupos[k].size).map(k =>
+    `<optgroup label="${nombres[k]}">${ordenarTalles(grupos[k]).map(t => `<option value="${k}:${esc(t)}">${k === "ropa" ? "" : k === "malla" ? "Malla " : "Calzado "}${esc(t)}</option>`).join("")}</optgroup>`).join("");
+  $("#fTalle").value = filtro.talle;
+}
+// "S, M y L" o "35 al 44" para la tarjeta
+function tallesTxt(p) {
+  const l = ordenarTalles(tallesLibres(p));
+  if (!l.length) return "";
+  if (l[0] === "U") return "Talle único";
+  const corridos = l.length > 3 && l.every((t, i) => /^\d+$/.test(t) && +t === +l[0] + i);
+  return `${l.length > 1 ? "Talles" : "Talle"} <b>${corridos ? `${l[0]} al ${l[l.length - 1]}` : esc(juntar(l))}</b>`;
+}
 
 function tarjeta(p) {
   const cols = p.colores || [];
@@ -303,6 +343,7 @@ function tarjeta(p) {
       <div>
         <h3 class="card__name">${esc(p.nombre)}</h3>
         <p class="card__cat">${esc(p.detalle || nombreLinea(p.cat))}${cols.length > 1 ? ` · ${cols.length} colores` : ""}</p>
+        ${tallesTxt(p) ? `<p class="card__talles">${tallesTxt(p)}</p>` : ""}
         ${cols.length > 1 ? `<div class="puntos">${cols.map(c => `<i style="--sw:${esc(c.hex)}" title="${esc(c.nombre)}"${carrusel && c.foto ? ` data-foto="${fotos.indexOf(c.foto)}"${c.foto === fotos[0] ? ' class="on"' : ""}` : ""}></i>`).join("")}</div>` : ""}
       </div>
       <span class="card__price">${antes ? conTachado(p, min, precioTxt(p)) : precioTxt(p)}</span>
@@ -312,18 +353,45 @@ function tarjeta(p) {
 function pintarCatalogo() {
   const tipos = tiposActivos(), lineas = lineasActivas();
   if (catActual !== "todos" && !tipos.includes(catActual)) catActual = "todos";
-  $("#filters").innerHTML = ["todos", ...tipos].map(k => `<button class="filter${k === catActual ? " is-active" : ""}" data-filter="${k}" aria-pressed="${k === catActual}">${k === "todos" ? "Todo" : esc(nombreTipo(k))}</button>`).join("");
+  pintarTalles();
+  const filtrando = Boolean(filtro.talle || palabrasBuscadas().length);
+  const pasan = filtrando ? PRODUCTOS.filter(pasaFiltro) : PRODUCTOS;
+  const cuantos = k => pasan.filter(p => !p.agotado && (k === "todos" || tipoDe(p) === k)).length;
+  $("#filters").innerHTML = ["todos", ...tipos].filter(k => !filtrando || k === "todos" || k === catActual || pasan.some(p => tipoDe(p) === k)).map(k => `<button class="filter${k === catActual ? " is-active" : ""}" data-filter="${k}" aria-pressed="${k === catActual}">${k === "todos" ? "Todo" : esc(nombreTipo(k))} <small>${cuantos(k)}</small></button>`).join("");
   $("#footerLineas").innerHTML = tipos.map(k => `<a href="#cat/${k}">${esc(nombreTipo(k))}</a>`).join("");
   // Agrupados por tipo de prenda y, dentro de cada tipo, por marca; los agotados van al final
   const orden = p => tipos.indexOf(tipoDe(p)) * 100 + lineas.indexOf(p.cat);
-  $("#productGrid").innerHTML = PRODUCTOS.filter(p => catActual === "todos" || tipoDe(p) === catActual)
-    .sort((a, b) => a.agotado - b.agotado || orden(a) - orden(b)).map(tarjeta).join("");
+  // Buscando "remera" van primero las remeras y después los conjuntos que la traen
+  const enNombre = p => filtrando ? -palabrasBuscadas().filter(w => empieza(p.nombre, raiz(w))).length : 0;
+  const lista = pasan.filter(p => catActual === "todos" || tipoDe(p) === catActual)
+    .sort((a, b) => a.agotado - b.agotado || enNombre(a) - enNombre(b) || orden(a) - orden(b));
+  const talleElegido = filtro.talle ? filtro.talle.split(":")[1] : "", hay = lista.filter(p => !p.agotado).length;
+  $("#hallados").innerHTML = filtrando && lista.length ? `${hay ? `${hay} ${hay === 1 ? "producto" : "productos"}${talleElegido ? ` con stock en talle ${esc(talleElegido)}` : " con stock"}` : "Por ahora está agotado"}. <button class="link" data-limpiar>Ver todo</button>` : "";
+  $("#productGrid").innerHTML = lista.length ? lista.map(tarjeta).join("") : `<div class="nada"><b>No encontramos eso${catActual === "todos" ? "" : ` en ${esc(nombreTipo(catActual))}`}</b>
+    ${pasan.length ? `<button class="btn btn--white btn--sm" data-todas-cat>Ver ${pasan.length === 1 ? "el producto" : `los ${pasan.length} productos`} en otras secciones</button>` : `<span>Probá con otra palabra o con otro talle.</span>`}
+    <button class="link" data-limpiar>Ver todos los productos</button>
+    ${WHATSAPP ? `<a class="link" href="${esc(wa(`¡Hola POWER UP! Busco ${[filtro.q.trim(), talleElegido && "talle " + talleElegido].filter(Boolean).join(", ")}.`))}" target="_blank" rel="noopener">Preguntar si va a entrar</a>` : ""}</div>`;
   if (window.COMBO) COMBO.pintar();
   animarEntrada($("#vista-inicio"));
 }
 $("#filters").addEventListener("click", e => {
   const b = e.target.closest(".filter"); if (!b) return;
   catActual = b.dataset.filter; pintarCatalogo();
+});
+let esperaBuscar;
+$("#buscar").addEventListener("input", e => { clearTimeout(esperaBuscar); esperaBuscar = setTimeout(() => { filtro.q = e.target.value; pintarCatalogo(); }, 200); });
+$("#buscar").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });   // en el celular cierra el teclado y se ven los resultados
+$("#fTalle").addEventListener("change", e => { filtro.talle = e.target.value; pintarCatalogo(); });
+$("#tienda").addEventListener("click", e => {
+  if (e.target.closest("[data-todas-cat]")) { catActual = "todos"; pintarCatalogo(); }
+  else if (e.target.closest("[data-limpiar]")) { filtro.q = filtro.talle = $("#buscar").value = ""; catActual = "todos"; pintarCatalogo(); }
+});
+// Lupa del encabezado: lleva al buscador desde cualquier parte
+$("#irABuscar").addEventListener("click", () => {
+  cerrarMenu();
+  const ir = () => { $("#tienda").scrollIntoView({ behavior: "instant" }); $("#buscar").focus({ preventScroll: true }); };
+  if (!$("#vista-inicio").hidden) return ir();
+  location.hash = "tienda"; setTimeout(ir, 450);   // después de la transición entre vistas
 });
 
 // ---------- Página de producto ----------
@@ -365,8 +433,12 @@ function mostrarProducto(id) {
   const p = producto(id);
   // Un producto cargado desde el editor puede no estar todavía: se espera al stock actualizado antes de volver al inicio
   if (!p) { if (!stockListo) { productoPendiente = true; return; } location.hash = ""; return; }
-  if (sel.id !== id) medir("ViewContent", { content_ids: [String(id)], content_name: p.nombre, content_type: "product", value: (rangoDe(p) || {}).min || 0 });
-  if (sel.id !== id) Object.assign(sel, { id, color: p.colores && p.colores.length === 1 ? p.colores[0].id : null, talle: null, foto: null });
+  const cambia = sel.id !== id;
+  if (cambia) medir("ViewContent", { content_ids: [String(id)], content_name: p.nombre, content_type: "product", value: (rangoDe(p) || {}).min || 0 });
+  if (cambia) Object.assign(sel, { id, color: p.colores && p.colores.length === 1 ? p.colores[0].id : null, talle: null, foto: null });
+  // Si venía filtrando por su talle en la tienda, ya queda elegido
+  const [claseF, talleF] = filtro.talle.split(":");
+  if (cambia && talleF && claseF === claseTalle(p) && talleDisponible(p, sel.color, talleF)) sel.talle = talleF;
   // Talle único (ej. neceser, talle "U"): queda elegido solo
   if (sel.talle == null && p.talles.length === 1 && talleDisponible(p, sel.color, p.talles[0])) sel.talle = p.talles[0];
   document.title = `${p.nombre} · POWER UP Store`;
@@ -452,6 +524,7 @@ function pintarProducto() {
   else if (colSel && colAgotado(colSel)) $("#pAcciones").innerHTML = `<button class="btn btn--white btn--full" disabled>Agotado en ${esc(colSel.nombre)}</button>` + botonWa("Consultar por WhatsApp");
   else if (tienePrecio) $("#pAcciones").innerHTML = `<button class="btn btn--white btn--full" id="agregarBtn">Agregar al carrito</button>` + botonWa("Consultar por WhatsApp");
   else $("#pAcciones").innerHTML = botonWa("Consultar precio por WhatsApp");
+  if (window.DUDAS) DUDAS.enProducto(p);
   pintarComprarFijo();
 }
 
@@ -1058,6 +1131,7 @@ configPublica.then(c => { if (c && c.transferencia && c.transferencia.porcentaje
   }
   $$("[data-wa]").forEach(a => { a.href = wa(a.dataset.wa); });
   if (!WHATSAPP) $$("[data-wa]").forEach(a => { a.hidden = true; });
+  if (ENVIO.diasEstimados) $$("[data-dias]").forEach(el => { el.textContent = `${ENVIO.diasEstimados.min} y ${ENVIO.diasEstimados.max}`; });
   $("#year").textContent = new Date().getFullYear();
 }
 
